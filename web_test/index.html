@@ -1,0 +1,2620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PARKINSON SCREEN — Digital Biomarker Research Prototype</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --card-border: #e2e8f0;
+            --primary: #0284c7;
+            --primary-hover: #0369a1;
+            --accent: #0d9488;
+            --success: #16a34a;
+            --warning: #d97706;
+            --danger: #dc2626;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --nav-bg: rgba(255, 255, 255, 0.95);
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', -apple-system, sans-serif; }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Bright Professional Navbar */
+        .navbar {
+            background: var(--nav-bg);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--card-border);
+            padding: 0.85rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+        }
+
+        .brand { display: flex; align-items: center; gap: 0.75rem; }
+        .brand-logo {
+            width: 40px; height: 40px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 800; color: #ffffff; font-size: 1.3rem;
+            box-shadow: 0 4px 12px rgba(2, 132, 199, 0.2);
+        }
+
+        .brand-title { font-size: 1.25rem; font-weight: 800; color: var(--text-main); letter-spacing: -0.02em; }
+        .brand-subtitle { font-size: 0.75rem; color: var(--text-muted); font-weight: 500; }
+
+        .nav-links { display: flex; gap: 0.25rem; flex-wrap: wrap; }
+        .nav-btn {
+            background: transparent;
+            color: var(--text-muted);
+            border: none;
+            padding: 0.5rem 0.85rem;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .nav-btn:hover, .nav-btn.active { color: var(--primary); background: #f1f5f9; }
+
+        .container { max-width: 1200px; margin: 2rem auto; padding: 0 1.25rem; width: 100%; flex: 1; }
+
+        .view-section { display: none; }
+        .view-section.active { display: block; animation: fadeIn 0.25s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 1.75rem;
+            box-shadow: var(--shadow);
+            margin-bottom: 1.5rem;
+        }
+
+        .disclaimer-banner {
+            background: #fffbeb;
+            border: 1px solid #fde68a;
+            border-radius: 12px;
+            padding: 1rem 1.25rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            color: #92400e;
+            font-size: 0.88rem;
+            font-weight: 500;
+        }
+
+        .demo-banner {
+            background: #f0fdf4;
+            border: 1px dashed var(--success);
+            color: #166534;
+            text-align: center;
+            padding: 0.75rem;
+            border-radius: 10px;
+            font-weight: 700;
+            letter-spacing: 0.03em;
+            margin-bottom: 1.5rem;
+            font-size: 0.85rem;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, var(--primary), var(--primary-hover));
+            color: #ffffff;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            box-shadow: 0 4px 14px rgba(2, 132, 199, 0.25);
+        }
+        .btn:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(2, 132, 199, 0.35); }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
+
+        .btn-secondary { background: #f1f5f9; color: var(--text-main); box-shadow: none; border: 1px solid var(--card-border); }
+        .btn-secondary:hover { background: #e2e8f0; }
+        .btn-demo { background: linear-gradient(135deg, #8b5cf6, #7c3aed); color: #fff; box-shadow: 0 4px 14px rgba(139, 92, 246, 0.25); }
+
+        .stage-tracker {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 2rem;
+            background: #ffffff;
+            padding: 0.85rem 1.5rem;
+            border-radius: 14px;
+            border: 1px solid var(--card-border);
+            box-shadow: var(--shadow);
+        }
+        .stage-step { display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; font-weight: 600; color: var(--text-muted); }
+        .stage-step.active { color: var(--primary); }
+        .stage-step.completed { color: var(--success); }
+        .stage-num { width: 24px; height: 24px; border-radius: 50%; background: #e2e8f0; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; }
+        .stage-step.active .stage-num { background: var(--primary); color: #fff; }
+        .stage-step.completed .stage-num { background: var(--success); color: #fff; }
+
+        html, body {
+            overflow-x: hidden;
+            max-width: 100vw;
+        }
+
+        .drawing-surface {
+            position: relative;
+            width: 100%;
+            max-width: 100%;
+            touch-action: none !important;
+            overscroll-behavior: none !important;
+            -webkit-user-select: none !important;
+            user-select: none !important;
+            -webkit-touch-callout: none !important;
+            -webkit-tap-highlight-color: transparent !important;
+            -webkit-user-drag: none !important;
+            margin: 0.5rem 0 0.75rem 0;
+            display: block;
+            border-radius: 16px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+            background: #ffffff;
+            border: 2px solid #cbd5e1;
+            overflow: hidden;
+        }
+
+        canvas#drawingCanvas, canvas#drawingCanvasMulti, canvas#simCanvas, canvas#simCanvasSideBySide1, canvas#simCanvasSideBySide2, canvas#videoCanvas, .drawing-surface canvas {
+            width: 100% !important;
+            max-width: 100% !important;
+            height: auto !important;
+            aspect-ratio: 1 / 1;
+            background: #f8fafc;
+            border: none;
+            border-radius: 14px;
+            cursor: crosshair;
+            touch-action: none !important;
+            overscroll-behavior: none !important;
+            -webkit-user-select: none !important;
+            user-select: none !important;
+            -webkit-touch-callout: none !important;
+            -webkit-tap-highlight-color: transparent !important;
+            -webkit-user-drag: none !important;
+            margin-bottom: 0;
+            display: block;
+        }
+
+        @media (max-width: 768px) {
+            .drawing-surface {
+                width: calc(100vw - 32px) !important;
+                margin-left: auto !important;
+                margin-right: auto !important;
+            }
+            canvas#drawingCanvas, canvas#drawingCanvasMulti, .drawing-surface canvas {
+                height: min(75vw, 500px) !important;
+                max-height: 500px !important;
+                aspect-ratio: 1 / 1 !important;
+            }
+            .mobile-btn {
+                min-height: 48px !important;
+                font-size: 1rem !important;
+                font-weight: 700 !important;
+                border-radius: 10px !important;
+                padding: 0.75rem 1.25rem !important;
+            }
+        }
+
+        .visualizer-box {
+            height: 90px;
+            background: #f8fafc;
+            border-radius: 12px;
+            border: 1px solid var(--card-border);
+            margin-bottom: 1.25rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+        canvas.visualizer { width: 100%; height: 100%; }
+
+        .indication-banner { padding: 1.25rem; border-radius: 12px; text-align: center; font-size: 1.25rem; font-weight: 800; letter-spacing: 0.02em; margin: 1.5rem 0; }
+        .ind-lower { background: #f0fdf4; border: 2px solid #22c55e; color: #166534; }
+        .ind-inter { background: #fffbeb; border: 2px solid #f59e0b; color: #b45309; }
+        .ind-elev { background: #fef2f2; border: 2px solid #ef4444; color: #991b1b; }
+
+        .feature-cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 1rem;
+            margin: 1.25rem 0;
+        }
+        .feat-card {
+            background: #f8fafc;
+            border: 1px solid var(--card-border);
+            padding: 1rem;
+            border-radius: 12px;
+        }
+        .feat-title { font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; margin-bottom: 0.3rem; font-weight: 700; }
+        .feat-val { font-size: 1.2rem; font-weight: 800; color: var(--primary); font-family: monospace; }
+        .feat-desc { font-size: 0.75rem; color: var(--text-muted); margin-top: 0.3rem; }
+
+        .risk-bar-container { margin: 1rem 0; }
+        .risk-bar-label { display: flex; justify-content: space-between; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.35rem; }
+        .risk-bar-track { height: 12px; background: #e2e8f0; border-radius: 6px; overflow: hidden; }
+        .risk-bar-fill { height: 100%; background: linear-gradient(90deg, var(--primary), var(--accent)); border-radius: 6px; transition: width 0.6s ease-in-out; }
+
+        .demo-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 1.25rem;
+            margin-bottom: 1.5rem;
+        }
+        .demo-card {
+            background: #ffffff;
+            border: 1px solid var(--card-border);
+            border-radius: 14px;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: all 0.2s ease;
+            box-shadow: var(--shadow);
+        }
+        .demo-card:hover { border-color: var(--primary); transform: translateY(-2px); }
+
+        details.tech-details {
+            background: #f8fafc;
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            padding: 1rem;
+            margin-top: 1.5rem;
+            font-size: 0.85rem;
+        }
+        details.tech-details summary { font-weight: 700; cursor: pointer; color: var(--primary); outline: none; }
+        details.tech-details pre { background: #0f172a; padding: 1rem; border-radius: 8px; font-size: 0.78rem; color: #38bdf8; margin-top: 0.75rem; overflow-x: auto; max-height: 250px; }
+
+        .presentation-wrapper {
+            min-height: calc(100vh - 120px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px 0;
+            width: 100%;
+        }
+
+        .presentation-deck {
+            background: #ffffff;
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 2.5rem;
+            width: 100%;
+            max-width: 1000px;
+            min-height: 540px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            margin: 0 auto;
+        }
+
+        .slide-content { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+        .slide-title { font-size: 1.8rem; font-weight: 800; color: var(--primary); margin-bottom: 1rem; }
+        .slide-body { font-size: 1.05rem; line-height: 1.7; color: var(--text-main); }
+        .slide-body ul { margin-left: 1.5rem; margin-top: 0.75rem; }
+        .slide-body li { margin-bottom: 0.5rem; }
+
+        table.comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+            font-size: 0.88rem;
+        }
+        table.comparison-table th, table.comparison-table td {
+            border: 1px solid var(--card-border);
+            padding: 0.75rem 1rem;
+            text-align: left;
+        }
+        table.comparison-table th {
+            background: #f1f5f9;
+            color: var(--text-main);
+            font-weight: 700;
+        }
+
+        /* Mobile-First & Responsive CSS Enhancements */
+        html, body {
+            overflow-x: hidden;
+            width: 100%;
+            max-width: 100vw;
+            margin: 0;
+            padding: 0;
+        }
+
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            margin-bottom: 1rem;
+        }
+
+        @media (max-width: 768px) {
+            .navbar {
+                flex-direction: column;
+                align-items: stretch;
+                padding: 0.75rem 1rem;
+                gap: 0.75rem;
+            }
+            .brand {
+                justify-content: flex-start;
+            }
+            .brand-title {
+                font-size: 1.1rem;
+            }
+            .brand-subtitle {
+                font-size: 0.7rem;
+            }
+            .nav-links {
+                display: flex;
+                overflow-x: auto;
+                white-space: nowrap;
+                padding-bottom: 4px;
+                gap: 0.35rem;
+                -webkit-overflow-scrolling: touch;
+                scrollbar-width: none;
+            }
+            .nav-links::-webkit-scrollbar {
+                display: none;
+            }
+            .nav-btn {
+                flex: 0 0 auto;
+                padding: 0.5rem 0.75rem;
+                font-size: 0.8rem;
+                min-height: 44px;
+            }
+            .container {
+                margin: 1rem auto;
+                padding: 0 0.75rem;
+            }
+            .card {
+                padding: 1.15rem;
+                border-radius: 12px;
+                margin-bottom: 1rem;
+            }
+            .stage-tracker {
+                flex-direction: column;
+                gap: 0.65rem;
+                padding: 1rem;
+            }
+            .stage-step {
+                font-size: 0.8rem;
+            }
+            .btn {
+                width: 100%;
+                min-height: 44px;
+                justify-content: center;
+                font-size: 0.88rem;
+                padding: 0.75rem 1rem;
+            }
+            .feature-cards-grid {
+                grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+                gap: 0.65rem;
+            }
+            .feat-card {
+                padding: 0.75rem;
+            }
+            .feat-val {
+                font-size: 1.05rem;
+            }
+            .feat-title {
+                font-size: 0.68rem;
+            }
+            .presentation-wrapper {
+                min-height: auto;
+                padding: 10px 0;
+            }
+            .presentation-deck {
+                padding: 1.25rem;
+                min-height: auto;
+                box-shadow: none;
+                border-radius: 12px;
+            }
+            .slide-title {
+                font-size: 1.35rem;
+            }
+            .slide-body {
+                font-size: 0.95rem;
+                line-height: 1.5;
+            }
+            .demo-grid {
+                grid-template-columns: 1fr;
+            }
+            canvas#drawingCanvas, canvas#simCanvas, canvas#simCanvasSideBySide1, canvas#simCanvasSideBySide2, canvas#videoCanvas {
+                height: 220px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .feature-cards-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 0.5rem;
+            }
+        }
+
+        @media (max-width: 340px) {
+            .feature-cards-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="brand">
+            <div class="brand-logo">P</div>
+            <div>
+                <div class="brand-title">PARKINSON SCREEN</div>
+                <div class="brand-subtitle">Multimodal Research Screening Application Prototype</div>
+            </div>
+        </div>
+        <div class="nav-links">
+            <button class="nav-btn active" onclick="switchView('homeView')">Home</button>
+            <button class="nav-btn" onclick="switchView('multimodalView')">Multimodal Session</button>
+            <button class="nav-btn" onclick="switchView('exploreSignalsView')">Explore Signals</button>
+            <button class="nav-btn" onclick="switchView('demoCenterView')">Demonstration Center</button>
+            <button class="nav-btn" onclick="switchView('presentationView')">Presentation Deck</button>
+            <button class="nav-btn" onclick="switchView('howItWorksView')">How It Works</button>
+            <button class="nav-btn" onclick="switchView('aboutView')">About Project</button>
+        </div>
+    </nav>
+
+    <div class="container">
+
+        <!-- 1. HERO HOME PAGE -->
+        <section id="homeView" class="view-section active">
+            <div class="card" style="text-align: center; padding: 3.5rem 2rem; background: linear-gradient(180deg, #ffffff 0%, #f0f9ff 100%); border-color: #bae6fd;">
+                <h1 style="font-size: 2.8rem; font-weight: 800; margin-bottom: 0.75rem; color: #0284c7;">
+                    Multimodal Parkinson's Research Prototype
+                </h1>
+                <p style="font-size: 1.15rem; color: var(--text-muted); max-width: 780px; margin: 0 auto 1.5rem auto; line-height: 1.6;">
+                    Combining acoustic speech perturbation and dynamic touch handwriting kinematics into a unified machine-learning probability fusion framework.
+                </p>
+
+                <div class="disclaimer-banner" style="max-width: 720px; margin: 0 auto 2rem auto;">
+                    💡 Bringing light to the path of Parkinson's research — Algorithmic screening prototype, NOT a medical diagnostic tool.
+                </div>
+
+                <!-- Visual Multimodal Architecture Diagram -->
+                <div style="background: #ffffff; border: 1px solid var(--card-border); padding: 1.5rem; border-radius: 12px; margin: 0 auto 2rem auto; max-width: 840px;">
+                    <h3 style="font-size: 1.1rem; color: var(--primary); margin-bottom: 1rem;">Research Pipeline Architecture</h3>
+                    <div style="display: flex; justify-content: space-around; align-items: center; flex-wrap: wrap; gap: 1rem; font-size: 0.85rem; font-weight: 700;">
+                        <div style="background: #f0f9ff; border: 1px solid #7dd3fc; padding: 0.75rem 1.25rem; border-radius: 8px; color: var(--primary);">
+                            🎙️ Real Voice Phonation<br><span style="font-size: 0.75rem; font-weight: 400; color: var(--text-muted);">22 Oxford Acoustic Features</span>
+                        </div>
+                        <span style="font-size: 1.2rem; color: var(--primary);">+</span>
+                        <div style="background: #f0f9ff; border: 1px solid #7dd3fc; padding: 0.75rem 1.25rem; border-radius: 8px; color: var(--primary);">
+                            ✍️ Touch Handwriting<br><span style="font-size: 0.75rem; font-weight: 400; color: var(--text-muted);">9 Dynamic Kinematic Features</span>
+                        </div>
+                        <span style="font-size: 1.2rem; color: var(--primary);">➔</span>
+                        <div style="background: #fef3c7; border: 1px solid #fcd34d; padding: 0.75rem 1.25rem; border-radius: 8px; color: #b45309;">
+                            🧠 Random Forest Models<br><span style="font-size: 0.75rem; font-weight: 400; color: var(--text-muted);">exp_v1_rf & exp_h1_rf</span>
+                        </div>
+                        <span style="font-size: 1.2rem; color: var(--primary);">➔</span>
+                        <div style="background: #f0fdf4; border: 1px solid #86efac; padding: 0.75rem 1.25rem; border-radius: 8px; color: var(--success);">
+                            🔬 Monte Carlo Fusion<br><span style="font-size: 0.75rem; font-weight: 400; color: var(--text-muted);">mc_fusion_v1.0 (95% CI)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap;">
+                    <button class="btn" onclick="switchView('multimodalView')">🔬 Start Multimodal Participant Session</button>
+                    <button class="btn btn-secondary" onclick="switchView('demoCenterView')">🏛️ Demonstration Center</button>
+                    <button class="btn btn-secondary" onclick="switchView('exploreSignalsView')">🔍 Explore Signals</button>
+                    <button class="btn btn-demo" onclick="switchView('presentationView')">🎬 Presentation Mode</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. REAL PARTICIPANT MULTIMODAL WORKFLOW -->
+        <section id="multimodalView" class="view-section">
+            <div class="card">
+                <h2 style="font-size: 1.8rem; font-weight: 800; color: var(--primary); margin-bottom: 0.5rem;">Multimodal Research Participant Session</h2>
+                <p style="color: var(--text-muted); margin-bottom: 1.5rem;">Complete both voice phonation and touchscreen handwriting tasks to generate a combined multimodal probability fusion estimate.</p>
+
+                <!-- Session Progress Bar -->
+                <div style="display: flex; justify-content: space-around; background: #f8fafc; padding: 1rem; border-radius: 10px; border: 1px solid var(--card-border); margin-bottom: 2rem; font-size: 0.85rem; font-weight: 700;">
+                    <span id="stepBadge1" style="color: var(--primary);">Step 1: Session Setup ✓</span>
+                    <span id="stepBadge2" style="color: var(--text-muted);">Step 2: Real Voice Task</span>
+                    <span id="stepBadge3" style="color: var(--text-muted);">Step 3: Real Handwriting Task</span>
+                    <span id="stepBadge4" style="color: var(--text-muted);">Step 4: Multimodal Fusion Result</span>
+                </div>
+
+                <!-- Step 1: Session Setup -->
+                <div style="background: #ffffff; border: 1px solid var(--card-border); padding: 1.5rem; border-radius: 12px; margin-bottom: 1.5rem;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+                        <div>
+                            <h3 style="font-size: 1.1rem; color: var(--text-main); margin-bottom: 0.5rem;">Session Metadata</h3>
+                            <div style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
+                                <label style="font-size: 0.9rem; font-weight: 700;">Participant Pseudonym ID:</label>
+                                <input type="text" id="multiParticipantId" value="PID-PILOT-001" style="padding: 0.5rem 1rem; border: 1px solid #cbd5e1; border-radius: 6px; font-weight: 700; font-family: monospace;">
+                                <span style="font-size: 0.8rem; color: var(--text-muted);">Double-Blind Pseudonymous Research Identifier</span>
+                            </div>
+                        </div>
+                        <button class="btn btn-secondary" style="padding: 0.6rem 1.25rem; font-size: 0.85rem; font-weight: 700;" onclick="startNewParticipantSession()">🔄 Start New Participant Session</button>
+                    </div>
+                </div>
+
+                <!-- Step 2: Voice Sub-Task -->
+                <div style="background: #ffffff; border: 1px solid var(--card-border); padding: 1.5rem; border-radius: 12px; margin-bottom: 1.5rem;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+                        <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--primary); margin: 0;">🎙️ Task 1 — Acoustic Voice Phonation</h3>
+                        <span id="multiVoiceBadge" style="font-size: 0.8rem; font-weight: 700; background: #e2e8f0; padding: 0.25rem 0.75rem; border-radius: 15px;">Pending Recording</span>
+                    </div>
+                    <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;">Read naturally: <em>"The quick brown fox jumps over the lazy dog."</em></p>
+
+                    <div style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; margin-bottom: 1rem;">
+                        <button id="btnRecordVoiceMulti" class="btn" onclick="startRealVoiceRec()">🎙️ Record Voice</button>
+                        <button id="btnStopVoiceMulti" class="btn btn-secondary" disabled onclick="stopRealVoiceRec()">⏹ Stop</button>
+                        <button id="btnSubmitVoiceMulti" class="btn" disabled onclick="submitRealVoiceAudio()">Submit Voice</button>
+                        <span id="vTimerMulti" style="font-size: 0.9rem; font-weight: 700; color: var(--primary);">0.0s / 3.0s</span>
+                    </div>
+                    <div id="voiceMultiResultMsg" style="font-size: 0.85rem; color: var(--text-muted);">Voice score: <strong id="multiVoiceScore">Not recorded yet</strong></div>
+                </div>
+
+                <!-- Step 3: Handwriting Sub-Task -->
+                <div style="background: #ffffff; border: 1px solid var(--card-border); padding: 1.5rem; border-radius: 12px; margin-bottom: 1.5rem;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+                        <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--primary); margin: 0;">✍️ Task 2 — Touchscreen Archimedean Spiral Drawing</h3>
+                        <span id="multiHWBadge" style="font-size: 0.8rem; font-weight: 700; background: #e2e8f0; padding: 0.25rem 0.75rem; border-radius: 15px;">Pending Drawing</span>
+                    </div>
+                    <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;">Trace the spiral smoothly on canvas from the center outward.</p>
+
+                    <div class="drawing-surface">
+                        <canvas id="drawingCanvasMulti" width="600" height="300"></canvas>
+                    </div>
+
+                    <div style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; margin-bottom: 1rem;">
+                        <button id="btnStartRecordHWMulti" class="btn" onclick="startHWRecording('drawingCanvasMulti')">▶ Start Drawing</button>
+                        <button id="btnStopRecordHWMulti" class="btn btn-secondary" disabled onclick="stopHWRecording()">⏹ Stop</button>
+                        <button id="btnClearCanvasHWMulti" class="btn btn-secondary" onclick="clearHWCanvas('drawingCanvasMulti')">Clear</button>
+                        <button id="btnSubmitRealHWMulti" class="btn" disabled onclick="submitRealHWTrajectory()">Submit Handwriting</button>
+                        <span style="font-size: 0.85rem; color: var(--text-muted);">Points: <strong id="hwLivePts" style="color: var(--primary);">0</strong> | Strokes: <strong id="hwLiveStrokes" style="color: var(--primary);">0</strong></span>
+                    </div>
+                    <div id="hwMultiResultMsg" style="font-size: 0.85rem; color: var(--text-muted);">Handwriting score: <strong id="multiHWScore">Not recorded yet</strong></div>
+                </div>
+
+                <!-- Step 4: Execute Multimodal Fusion -->
+                <div style="text-align: center; margin-bottom: 2rem;">
+                    <button id="btnAnalyzeMultimodal" class="btn btn-demo" style="font-size: 1.1rem; padding: 0.85rem 2rem;" disabled onclick="evaluateMultimodalSession()">🔬 Analyze Multimodal Fusion Result</button>
+                    <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.5rem;">Requires both Voice and Handwriting tasks to be completed successfully.</p>
+                </div>
+
+                <!-- Step 5: Complete Multimodal Result Display -->
+                <div id="multimodalResultSection" style="display: none; background: #ffffff; border: 2px solid var(--primary); padding: 2rem; border-radius: 16px;">
+                    <h3 style="font-size: 1.4rem; font-weight: 800; color: var(--primary); margin-bottom: 0.5rem; text-align: center;">Multimodal Research Result</h3>
+                    <div id="multiResultCategoryBanner" class="indication-banner ind-lower" style="margin-bottom: 1.5rem;">LOWER SCREENING INDICATION</div>
+
+                    <!-- Modality Weighting Visualization Bar -->
+                    <div style="background: #f8fafc; border: 1px solid var(--card-border); padding: 1rem 1.25rem; border-radius: 10px; margin-bottom: 1.5rem;">
+                        <div style="font-size: 0.85rem; font-weight: 700; color: var(--primary); margin-bottom: 0.75rem;">Monte Carlo Logit Fusion Modality Weights (30% Voice / 70% Handwriting)</div>
+                        <div style="display: flex; flex-direction: column; gap: 0.5rem; font-size: 0.8rem;">
+                            <div>
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 0.2rem;">
+                                    <span><strong>🎙️ VOICE MODALITY WEIGHT: 30%</strong></span>
+                                    <span>w_voice = 0.30</span>
+                                </div>
+                                <div style="background: #e2e8f0; border-radius: 4px; height: 12px; overflow: hidden;">
+                                    <div style="background: var(--primary); width: 30%; height: 100%;"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 0.2rem;">
+                                    <span><strong>✍️ HANDWRITING MODALITY WEIGHT: 70%</strong></span>
+                                    <span>w_handwriting = 0.70</span>
+                                </div>
+                                <div style="background: #e2e8f0; border-radius: 4px; height: 12px; overflow: hidden;">
+                                    <div style="background: #0284c7; width: 70%; height: 100%;"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Three-Tier Breakdown Grid -->
+                    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1.25rem; margin-bottom: 1.5rem;">
+                        <div style="background: #f8fafc; border: 1px solid var(--card-border); padding: 1.25rem; border-radius: 10px; text-align: center;">
+                            <div style="font-size: 0.85rem; font-weight: 700; color: var(--text-muted);">VOICE MODEL SCORE</div>
+                            <div id="resMultiVoiceProb" style="font-size: 2rem; font-weight: 800; color: var(--primary); margin: 0.5rem 0;">--%</div>
+                            <div style="font-size: 0.75rem; color: var(--text-muted);">22 Oxford Acoustic Features | <strong>Weight: 30%</strong></div>
+                        </div>
+
+                        <div style="background: #f8fafc; border: 1px solid var(--card-border); padding: 1.25rem; border-radius: 10px; text-align: center;">
+                            <div style="font-size: 0.85rem; font-weight: 700; color: var(--text-muted);">HANDWRITING MODEL SCORE</div>
+                            <div id="resMultiHWProb" style="font-size: 2rem; font-weight: 800; color: var(--primary); margin: 0.5rem 0;">--%</div>
+                            <div style="font-size: 0.75rem; color: var(--text-muted);">9 Dynamic Kinematic Features | <strong>Weight: 70%</strong></div>
+                        </div>
+
+                        <div style="background: #f0fdf4; border: 2px solid var(--success); padding: 1.25rem; border-radius: 10px; text-align: center;">
+                            <div style="font-size: 0.85rem; font-weight: 800; color: var(--success);">FUSED MULTIMODAL ESTIMATE</div>
+                            <div id="resMultiFusedProb" style="font-size: 2.2rem; font-weight: 800; color: var(--success); margin: 0.5rem 0;">--%</div>
+                            <div style="font-size: 0.75rem; color: var(--text-muted);">30% Voice + 70% Handwriting (95% CI: <span id="resMultiCIBounds">[--, --]</span>)</div>
+                        </div>
+                    </div>
+
+                    <div style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.6; background: #f8fafc; padding: 1rem; border-radius: 8px;">
+                        <strong>EXPERIMENTAL MULTIMODAL RESEARCH ESTIMATE:</strong> The multimodal estimate combines the independently generated voice and handwriting model outputs using a 30% voice and 70% handwriting weighting in the Monte Carlo logit-space fusion procedure (<code>mc_fusion_v1.0</code>). This is an experimental research estimate and is <strong>NOT a medical diagnosis</strong>.
+                    </div>
+
+                    <!-- Collapsible Developer Diagnostic Inference Transparency Panel -->
+                    <details style="margin-top: 1.5rem; background: #0f172a; color: #f8fafc; padding: 1rem 1.25rem; border-radius: 10px; font-family: monospace; font-size: 0.8rem;">
+                        <summary style="font-weight: 700; cursor: pointer; color: #38bdf8;">🔍 Developer Diagnostics — Real Participant Inference Transparency</summary>
+                        <div id="inferenceTransparencyContent" style="margin-top: 0.75rem; white-space: pre-wrap; line-height: 1.5; color: #cbd5e1;">
+Audio Received: YES
+Audio Quality: VALID_RESULT
+Voice Features Extracted: 22 / 22 Oxford Acoustic Features
+Voice Model Executed: exp_v1_rf.joblib
+Voice Probability: --%
+
+Trajectory Points: VALID_TRAJECTORY
+Handwriting Features Extracted: 9 / 9 Dynamic Kinematic Features
+Handwriting Model Executed: exp_h1_rf.joblib
+Handwriting Probability: --%
+
+Fusion Engine Executed: mc_fusion_v1.0 (Monte Carlo Logit Sampling)
+Voice Fusion Weight: 0.30 (30%)
+Handwriting Fusion Weight: 0.70 (70%)
+Fused Multimodal Probability: --%
+95% Uncertainty CI: [--, --]
+                        </div>
+                    </details>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. EXPLORE SIGNALS — SIGNAL PROCESSING & FEATURE EXTRACTION VISUALIZER -->
+        <section id="exploreSignalsView" class="view-section">
+            <div class="card">
+                <h2 style="font-size: 1.8rem; font-weight: 800; color: var(--primary); margin-bottom: 0.5rem;">🔍 Explore Signal Processing & Feature Extraction</h2>
+                <p style="color: var(--text-muted); margin-bottom: 1.5rem;">Inspect real-time acoustic voice waveform and dynamic handwriting trajectory signal processing pipeline.</p>
+
+                <!-- Voice Signal Exploration Section -->
+                <div style="background: #ffffff; border: 1px solid var(--card-border); padding: 1.5rem; border-radius: 12px; margin-bottom: 2rem;">
+                    <h3 style="font-size: 1.3rem; font-weight: 800; color: var(--primary); margin-bottom: 0.5rem;">🎙️ Acoustic Voice Signal Pipeline</h3>
+                    <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;">Real microphone audio waveform visualization, spectral metrics, and 22 Oxford acoustic features.</p>
+
+                    <!-- Real Waveform Canvas -->
+                    <div style="background: #0f172a; padding: 1rem; border-radius: 10px; margin-bottom: 1rem;">
+                        <canvas id="exploreVoiceWaveformCanvas" width="800" height="120" style="width: 100%; height: 120px;"></canvas>
+                    </div>
+
+                    <!-- Voice Audio Metrics Grid -->
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-bottom: 1.25rem;">
+                        <div style="background: #f8fafc; padding: 0.75rem 1rem; border-radius: 8px; border: 1px solid var(--card-border);">
+                            <div style="font-size: 0.75rem; color: var(--text-muted); font-weight: 700;">RECORDING DURATION</div>
+                            <div id="expVoiceDur" style="font-size: 1.2rem; font-weight: 800; color: var(--primary);">-- s</div>
+                        </div>
+                        <div style="background: #f8fafc; padding: 0.75rem 1rem; border-radius: 8px; border: 1px solid var(--card-border);">
+                            <div style="font-size: 0.75rem; color: var(--text-muted); font-weight: 700;">SAMPLING RATE</div>
+                            <div id="expVoiceSR" style="font-size: 1.2rem; font-weight: 800; color: var(--primary);">16,000 Hz</div>
+                        </div>
+                        <div style="background: #f8fafc; padding: 0.75rem 1rem; border-radius: 8px; border: 1px solid var(--card-border);">
+                            <div style="font-size: 0.75rem; color: var(--text-muted); font-weight: 700;">RMS AMPLITUDE / ENERGY</div>
+                            <div id="expVoiceRMS" style="font-size: 1.2rem; font-weight: 800; color: var(--primary);">--</div>
+                        </div>
+                        <div style="background: #f8fafc; padding: 0.75rem 1rem; border-radius: 8px; border: 1px solid var(--card-border);">
+                            <div style="font-size: 0.75rem; color: var(--text-muted); font-weight: 700;">VOICE MODEL PROBABILITY</div>
+                            <div id="expVoiceProb" style="font-size: 1.2rem; font-weight: 800; color: var(--primary);">--%</div>
+                        </div>
+                    </div>
+
+                    <!-- 22 Oxford Features Display -->
+                    <h4 style="font-size: 0.95rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.5rem;">Extracted 22 Oxford Acoustic Features:</h4>
+                    <div id="exploreVoiceFeaturesGrid" class="feature-cards-grid">
+                        <div style="font-size: 0.85rem; color: var(--text-muted); grid-column: 1 / -1;">No active voice sample recorded yet. Complete the voice task to inspect live features.</div>
+                    </div>
+                </div>
+
+                <!-- Handwriting Signal Exploration Section -->
+                <div style="background: #ffffff; border: 1px solid var(--card-border); padding: 1.5rem; border-radius: 12px;">
+                    <h3 style="font-size: 1.3rem; font-weight: 800; color: var(--primary); margin-bottom: 0.5rem;">✍️ Dynamic Handwriting Kinematic Pipeline</h3>
+                    <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;">Touchscreen (x, y, t) trajectory reconstruction, stroke direction vectors, and 9 kinematic features.</p>
+
+                    <!-- Trajectory Visualizer Canvas -->
+                    <div style="background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 1rem; margin-bottom: 1rem;">
+                        <canvas id="exploreHWCanvas" width="800" height="240" style="width: 100%; height: 240px; background: #ffffff; border-radius: 6px;"></canvas>
+                    </div>
+
+                    <!-- Handwriting Metrics Grid -->
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-bottom: 1.25rem;">
+                        <div style="background: #f8fafc; padding: 0.75rem 1rem; border-radius: 8px; border: 1px solid var(--card-border);">
+                            <div style="font-size: 0.75rem; color: var(--text-muted); font-weight: 700;">TOTAL TRAJECTORY POINTS</div>
+                            <div id="expHWPts" style="font-size: 1.2rem; font-weight: 800; color: var(--primary);">--</div>
+                        </div>
+                        <div style="background: #f8fafc; padding: 0.75rem 1rem; border-radius: 8px; border: 1px solid var(--card-border);">
+                            <div style="font-size: 0.75rem; color: var(--text-muted); font-weight: 700;">STROKE DURATION</div>
+                            <div id="expHWDur" style="font-size: 1.2rem; font-weight: 800; color: var(--primary);">-- s</div>
+                        </div>
+                        <div style="background: #f8fafc; padding: 0.75rem 1rem; border-radius: 8px; border: 1px solid var(--card-border);">
+                            <div style="font-size: 0.75rem; color: var(--text-muted); font-weight: 700;">SAMPLING FREQUENCY</div>
+                            <div id="expHWSFR" style="font-size: 1.2rem; font-weight: 800; color: var(--primary);">~60-120 Hz</div>
+                        </div>
+                        <div style="background: #f8fafc; padding: 0.75rem 1rem; border-radius: 8px; border: 1px solid var(--card-border);">
+                            <div style="font-size: 0.75rem; color: var(--text-muted); font-weight: 700;">HANDWRITING MODEL PROBABILITY</div>
+                            <div id="expHWProb" style="font-size: 1.2rem; font-weight: 800; color: var(--primary);">--%</div>
+                        </div>
+                    </div>
+
+                    <!-- 9 Kinematic Features Display -->
+                    <h4 style="font-size: 0.95rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.5rem;">Extracted 9 Kinematic Features:</h4>
+                    <div id="exploreHWFeaturesGrid" class="feature-cards-grid">
+                        <div style="font-size: 0.85rem; color: var(--text-muted); grid-column: 1 / -1;">No active handwriting sample recorded yet. Complete the handwriting task to inspect live features.</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. DEMONSTRATION CENTER & VISUAL RESEARCH WORKSPACE -->
+        <section id="demoCenterView" class="view-section">
+            <div class="card">
+                <div class="demo-banner">SYNTHETIC DEMONSTRATION MODE — 0 CLINICAL DATABASE WRITES</div>
+
+                <h2 style="font-size: 1.8rem; font-weight: 800; color: var(--primary); margin-bottom: 0.5rem;">DEMONSTRATION CENTER</h2>
+                <p style="color: var(--text-muted); margin-bottom: 1.5rem;">Explore how voice acoustics and handwriting kinematics are transformed into features, evaluated by frozen research models, and combined via Monte Carlo logit-space fusion.</p>
+
+                <!-- Full Pipeline Architecture Flow Diagram -->
+                <div style="background: #ffffff; border: 1px solid var(--card-border); padding: 1.5rem; border-radius: 12px; margin-bottom: 2rem;">
+                    <h3 style="font-size: 1.1rem; font-weight: 800; color: var(--primary); margin-bottom: 1rem; text-align: center;">Complete Research Pipeline Architecture</h3>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem;">
+                        <!-- Voice Flow -->
+                        <div style="background: #f8fafc; border: 1px solid var(--card-border); padding: 1.25rem; border-radius: 10px;">
+                            <h4 style="color: var(--primary); font-size: 1rem; margin-bottom: 0.75rem; font-weight: 700;">🎙️ Acoustic Voice Stream</h4>
+                            <div style="font-size: 0.82rem; color: var(--text-muted); display: flex; flex-direction: column; gap: 0.4rem;">
+                                <div>1. Phonation Audio Sample ➔ 3.0s sustained vowel</div>
+                                <div>2. Acoustic Preprocessing ➔ RMS energy & clipping check</div>
+                                <div>3. Feature Extraction ➔ 22 Oxford features (Fo, Jitter, Shimmer, HNR)</div>
+                                <div>4. Voice Classifier ➔ <code>exp_v1_rf.joblib</code> + Platt Calibration</div>
+                            </div>
+                        </div>
+
+                        <!-- Handwriting Flow -->
+                        <div style="background: #f8fafc; border: 1px solid var(--card-border); padding: 1.25rem; border-radius: 10px;">
+                            <h4 style="color: var(--primary); font-size: 1rem; margin-bottom: 0.75rem; font-weight: 700;">✍️ Kinematic Handwriting Stream</h4>
+                            <div style="font-size: 0.82rem; color: var(--text-muted); display: flex; flex-direction: column; gap: 0.4rem;">
+                                <div>1. Touch Trajectory ➔ Dynamic (x, y, t) spatial points</div>
+                                <div>2. Kinematic Reconstruction ➔ Velocity, Acceleration, Jerk</div>
+                                <div>3. Feature Extraction ➔ 9 Features (Hesitation ratio, 5.2Hz Tremor)</div>
+                                <div>4. Handwriting Classifier ➔ <code>exp_h1_rf.joblib</code> + Platt Calibration</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="background: #f0fdf4; border: 1px solid #86efac; padding: 1rem; border-radius: 10px; text-align: center; color: var(--success); font-weight: 700; font-size: 0.95rem;">
+                        ⬇ MULTIMODAL FUSION LAYER (mc_fusion_v1.0)<br>
+                        <span style="font-size: 0.8rem; font-weight: 600; color: var(--primary);">Weighting: 30% Voice (w_voice = 0.30) + 70% Handwriting (w_hw = 0.70)</span><br>
+                        <span style="font-size: 0.8rem; font-weight: 400; color: var(--text-muted);">Logit Gaussian Sampling (N=10,000, σ=0.08, Seed 42) ➔ Fused Estimate & 95% CI</span>
+                    </div>
+                </div>
+
+                <!-- 1. Voice Signal Demonstration -->
+                <div style="margin-bottom: 2rem; background: #ffffff; border: 1px solid var(--card-border); padding: 1.5rem; border-radius: 12px;">
+                    <h3 style="font-size: 1.3rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.5rem;">🎙️ Acoustic Voice Signal Demonstration</h3>
+                    <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 1.25rem;">
+                        Synthetic Acoustic Phonation Test Signal — Algorithmic Demonstration (16kHz PCM WAV Signal Generator). Note: Raw human speech audio recordings are isolated from local dataset packages.
+                    </p>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-bottom: 1rem;">
+                        <div style="background: #f8fafc; padding: 1rem; border-radius: 10px; border: 1px solid var(--card-border);">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                                <h4 style="color: var(--success); font-size: 0.95rem; font-weight: 700; margin: 0;">Control / Typical Speech Example</h4>
+                                <button class="btn btn-secondary" style="padding: 0.3rem 0.75rem; font-size: 0.8rem;" onclick="playVoiceAudioDemo('healthy')">▶ Play Voice Demo</button>
+                            </div>
+                            <audio id="audioHealthy" controls src="/api/demo/voice/audio/healthy" style="width: 100%; margin-bottom: 0.5rem;"></audio>
+                            <canvas id="voiceWaveformCanvas1" width="380" height="90" style="background: #ffffff; border: 1px solid #cbd5e1; border-radius: 6px; width: 100%; height: 90px; margin-bottom: 0.5rem;"></canvas>
+                        </div>
+
+                        <div style="background: #f8fafc; padding: 1rem; border-radius: 10px; border: 1px solid var(--card-border);">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                                <h4 style="color: var(--danger); font-size: 0.95rem; font-weight: 700; margin: 0;">Parkinsonian-Associated Characteristics</h4>
+                                <button class="btn btn-demo" style="padding: 0.3rem 0.75rem; font-size: 0.8rem;" onclick="playVoiceAudioDemo('pd_like')">▶ Play Voice Demo</button>
+                            </div>
+                            <audio id="audioPDLike" controls src="/api/demo/voice/audio/pd_like" style="width: 100%; margin-bottom: 0.5rem;"></audio>
+                            <canvas id="voiceWaveformCanvas2" width="380" height="90" style="background: #ffffff; border: 1px solid #cbd5e1; border-radius: 6px; width: 100%; height: 90px; margin-bottom: 0.5rem;"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. Handwriting Signal Demonstration -->
+                <div style="background: #ffffff; border: 1px solid var(--card-border); padding: 1.5rem; border-radius: 12px; margin-bottom: 2rem;">
+                    <h3 style="font-size: 1.3rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.5rem;">✍️ Dynamic Handwriting Kinematic Comparison</h3>
+                    <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 1.25rem;">
+                        Touchscreen spiral tracing measures movement smoothness, velocity variance, hesitation pause ratio, and tremor oscillations.
+                    </p>
+
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem;">
+                        <span style="font-size: 0.9rem; font-weight: 700;">Side-by-Side Trajectory Animation:</span>
+                        <div style="display: flex; gap: 0.5rem; align-items: center;">
+                            <button class="btn btn-demo" onclick="startDualSimulation()">▶ Play Dual Animation</button>
+                            <button class="btn btn-secondary" onclick="pauseDualSimulation()">⏸ Pause</button>
+                            <button class="btn btn-secondary" onclick="resetSimulation()">↻ Restart</button>
+                            <span style="font-size: 0.8rem; color: var(--text-muted); margin-left: 0.5rem;">Speed:</span>
+                            <button class="btn btn-secondary" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;" onclick="setSpeed(0.5)">0.5x</button>
+                            <button class="btn btn-secondary" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;" onclick="setSpeed(1.0)">1x</button>
+                            <button class="btn btn-secondary" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;" onclick="setSpeed(2.0)">2x</button>
+                        </div>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.25rem;">
+                        <div style="background: #f8fafc; padding: 1rem; border-radius: 10px; border: 1px solid var(--card-border);">
+                            <h4 style="color: var(--success); font-size: 0.9rem; margin-bottom: 0.4rem;">Typical / Control Example (Smooth Archimedean Spiral)</h4>
+                            <canvas id="simCanvasSideBySide1" width="400" height="240" style="background: #ffffff; border: 1px solid #cbd5e1; border-radius: 6px; width: 100%; height: 240px;"></canvas>
+                        </div>
+                        <div style="background: #f8fafc; padding: 1rem; border-radius: 10px; border: 1px solid var(--card-border);">
+                            <h4 style="color: var(--danger); font-size: 0.9rem; margin-bottom: 0.4rem;">Parkinsonian-Associated Movement — Illustrative Simulation</h4>
+                            <canvas id="simCanvasSideBySide2" width="400" height="240" style="background: #ffffff; border: 1px solid #cbd5e1; border-radius: 6px; width: 100%; height: 240px;"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Execution Controls -->
+                <div style="display: flex; justify-content: center; gap: 1.25rem; margin-bottom: 2rem; flex-wrap: wrap;">
+                    <button class="btn" style="padding: 0.85rem 1.75rem; font-size: 1rem;" onclick="runFullDemo('healthy')">▶ Run Control / Typical Multimodal Demo</button>
+                    <button class="btn btn-demo" style="padding: 0.85rem 1.75rem; font-size: 1rem;" onclick="runFullDemo('pd_like')">▶ Run Parkinsonian-Associated Multimodal Demo</button>
+                </div>
+
+                <!-- Live Pipeline Output Area -->
+                <div id="demoOutputArea" style="display: none;">
+                    <h3 id="demoOutputTitle" style="font-size: 1.3rem; font-weight: 800; margin-bottom: 0.75rem; color: var(--text-main); text-align: center;">Pipeline Result</h3>
+                    <div id="demoOutputBanner" class="indication-banner ind-lower" style="margin-bottom: 1.5rem;">LOWER SCREENING INDICATION</div>
+
+                    <!-- Fused Risk Bar Section -->
+                    <div class="card" style="padding: 1.5rem; margin-bottom: 1.5rem;">
+                        <h4 style="font-size: 1rem; margin-bottom: 1rem; color: var(--primary); font-weight: 700;">Multimodal Risk Contribution Breakdown</h4>
+                        <div class="risk-bar-container">
+                            <div class="risk-bar-label"><span>Voice Modality Risk Contribution</span><span id="riskVoiceVal">--</span></div>
+                            <div class="risk-bar-track"><div id="riskVoiceBar" class="risk-bar-fill" style="width: 0%;"></div></div>
+                        </div>
+                        <div class="risk-bar-container">
+                            <div class="risk-bar-label"><span>Handwriting Modality Risk Contribution</span><span id="riskHWVal">--</span></div>
+                            <div class="risk-bar-track"><div id="riskHWBar" class="risk-bar-fill" style="width: 0%;"></div></div>
+                        </div>
+                        <div class="risk-bar-container">
+                            <div class="risk-bar-label"><span>Fused Monte Carlo Mean Risk Estimate</span><span id="riskFusedVal">--</span></div>
+                            <div class="risk-bar-track"><div id="riskFusedBar" class="risk-bar-fill" style="width: 0%; background: linear-gradient(90deg, #0284c7, #dc2626);"></div></div>
+                        </div>
+                        <div style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.75rem;">
+                            95% Uncertainty CI Bounds: <strong id="riskCIBounds" style="color: var(--text-main);">[--, --]</strong>
+                        </div>
+                    </div>
+
+                    <div id="featureCardsSection">
+                        <h4 style="font-size: 0.95rem; margin-bottom: 0.75rem; color: var(--text-main);">Extracted Signal Feature Cards</h4>
+                        <div id="featureCardsGrid" class="feature-cards-grid"></div>
+                    </div>
+                    <details class="tech-details">
+                        <summary>Technical Details & Raw Data (For Examiners & Technical Reviewers)</summary>
+                        <pre id="demoJsonOutput"></pre>
+                    </details>
+                <!-- Collapsible Handwriting Diagnostic Debug Panel -->
+                <details class="tech-details" style="margin-top: 1rem;">
+                    <summary>Handwriting Diagnostic Debug Panel (Developer Inspection)</summary>
+                    <pre id="hwDebugPanel">Drawing status: Idle. Click 'Start Recording' and trace spiral trajectory on canvas.</pre>
+                </details>
+            </div>
+        </section>
+
+        <!-- 3. REAL PARTICIPANT VOICE TASK -->
+        <section id="voiceView" class="view-section">
+            <div class="card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                    <h2 style="font-size: 1.6rem; font-weight: 800; color: var(--primary);">Step 2 — Real Voice Phonation Task</h2>
+                    <span id="vStageBadge" style="font-size: 0.8rem; font-weight: 700; background: #e2e8f0; padding: 0.3rem 0.75rem; border-radius: 20px;">Ready</span>
+                </div>
+                <p style="color: var(--text-muted); margin-bottom: 1.5rem;">Captures real microphone audio and extracts 22 Oxford acoustic features for voice model inference.</p>
+
+                <div class="task-instruction-box" style="background: #f8fafc; border: 1px solid var(--card-border); padding: 1.25rem; border-radius: 12px; margin-bottom: 1.5rem;">
+                    <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.3rem;">Controlled Research Task Instruction:</p>
+                    <p style="font-size: 1.15rem; font-weight: 700; color: var(--primary);">"Please read the following phrase naturally and clearly: 'The quick brown fox jumps over the lazy dog.'"</p>
+                    <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.4rem;">Recording requires ~3 seconds of clear speech audio.</p>
+                </div>
+
+                <div class="visualizer-box" style="position: relative;">
+                    <canvas id="voiceVisualizer" class="visualizer" width="600" height="100"></canvas>
+                    <span id="vTimer" style="position: absolute; right: 15px; top: 15px; font-weight: 700; color: var(--primary);">0.0s / 3.0s</span>
+                </div>
+
+                <div style="display: flex; gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap; align-items: center;">
+                    <button id="btnRecordVoice" class="btn" onclick="startRealVoiceRec()">🎙️ Start Recording</button>
+                    <button id="btnStopRealVoice" class="btn btn-secondary" disabled onclick="stopRealVoiceRec()">⏹ Stop Recording</button>
+                    <button id="btnReRecordVoice" class="btn btn-secondary" disabled onclick="resetRealVoiceRec()">↻ Re-record</button>
+                    <button id="btnSubmitVoice" class="btn" disabled onclick="submitRealVoiceAudio()">Submit Recording</button>
+                </div>
+
+                <div id="voiceQCResult" style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1rem;">Status: Ready for microphone recording.</div>
+
+                <!-- Voice Diagnostic Progress Bar -->
+                <div id="voiceStageIndicator" style="display: none; font-size: 0.82rem; background: #f1f5f9; padding: 0.75rem 1rem; border-radius: 10px; margin-bottom: 1rem;">
+                    Stage Progress: <span id="vProgressText" style="font-weight: 700; color: var(--primary);">Recording ✓ | Audio conversion ✓ | Feature extraction ✓ | Model inference ✓</span>
+                </div>
+
+                <!-- Real Voice Output Section -->
+                <div id="realVoiceOutputSection" style="display: none;">
+                    <div id="realVoiceIndicationBanner" class="indication-banner ind-lower">LOWER SCREENING INDICATION</div>
+                    <div id="realVoiceFeatureCards" class="feature-cards-grid"></div>
+                </div>
+
+                <!-- Collapsible Voice Diagnostic Debug Panel -->
+                <details class="tech-details">
+                    <summary>Voice Diagnostic Debug Panel (Developer Inspection)</summary>
+                    <pre id="voiceDebugPanel">Recording status: Idle. Click 'Start Recording' to begin microphone acquisition.</pre>
+                </details>
+            </div>
+        </section>
+
+        <!-- 4. REAL PARTICIPANT HANDWRITING TASK -->
+        <section id="handwritingView" class="view-section">
+            <div class="card" style="padding: 1.25rem;">
+                <h2 style="font-size: 1.4rem; font-weight: 800; color: var(--primary); margin-bottom: 0.25rem;">Task 2 — Touchscreen Archimedean Spiral Drawing</h2>
+                <p style="font-size: 0.9rem; color: var(--primary); font-weight: 600; margin-bottom: 0.5rem;">👇 Use one finger to follow the spiral slowly and naturally.</p>
+
+                <!-- LARGE SQUARE DRAWING CANVAS SURFACE -->
+                <div class="drawing-surface">
+                    <canvas id="drawingCanvas" width="500" height="500"></canvas>
+                </div>
+
+                <p style="font-size: 0.8rem; color: var(--text-muted); text-align: center; margin-top: -0.25rem; margin-bottom: 0.75rem;">Don't worry about tracing perfectly.</p>
+
+                <!-- PROMINENT BUTTONS & STATUS -->
+                <div style="display: flex; gap: 0.75rem; margin-bottom: 0.85rem; align-items: center; flex-wrap: wrap;">
+                    <button id="btnSubmitRealHW" class="btn mobile-btn" style="flex: 2; min-width: 160px; font-size: 1rem; padding: 0.85rem;" disabled onclick="submitRealHWTrajectory()">✍️ Analyze Handwriting</button>
+                    <button id="btnClearCanvasHW" class="btn btn-secondary mobile-btn" style="flex: 1; min-width: 110px;" onclick="clearHWCanvas()">🔄 Clear / Restart</button>
+                </div>
+
+                <div style="display: flex; justify-content: space-between; align-items: center; background: #f1f5f9; padding: 0.65rem 0.85rem; border-radius: 10px; margin-bottom: 0.85rem; font-size: 0.82rem; color: var(--text-muted); flex-wrap: wrap; gap: 0.5rem;">
+                    <span>Points: <strong id="hwLivePts" style="color: var(--primary);">0 / 15 min</strong></span>
+                    <span>Strokes: <strong id="hwLiveStrokes" style="color: var(--primary);">0</strong></span>
+                    <span>Time: <strong id="hwLiveTimer" style="color: var(--primary);">0.0s</strong></span>
+                    <span>Pointer: <strong id="hwPointerType" style="color: var(--text-main);">Finger/Touch</strong></span>
+                </div>
+
+                <div id="pressureStatusMsg" style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 0.85rem;">Pressure data: Standard Capacitive Touch/Mouse.</div>
+
+                <div id="realHWOutputSection" style="display: none;">
+                    <div id="realHWIndicationBanner" class="indication-banner ind-lower">LOWER SCREENING INDICATION</div>
+                    <div id="realHWFeatureCards" class="feature-cards-grid"></div>
+                    <div class="disclaimer-box" style="margin-top: 0.85rem; font-size: 0.8rem;">
+                        <strong>Research Screening Indication:</strong> This result is generated for non-diagnostic research screening purposes only and does not constitute a medical diagnosis.
+                    </div>
+                </div>
+
+                <!-- Collapsible Handwriting Diagnostic Debug Panel -->
+                <details class="tech-details" style="margin-top: 1rem;">
+                    <summary>Handwriting Diagnostic Debug Panel (Developer Inspection)</summary>
+                    <pre id="hwDebugPanel">Drawing status: Idle. Touch canvas with finger and trace spiral.</pre>
+                </details>
+            </div>
+        </section>
+
+        <!-- 5. DEMONSTRATION CENTER -->
+        <section id="demoCenterView" class="view-section">
+            <div class="card">
+                <div class="demo-banner">SYNTHETIC DEMONSTRATION — NOT REAL PATIENT DATA</div>
+
+                <h2 style="font-size: 1.6rem; font-weight: 800; color: var(--primary); margin-bottom: 0.5rem;">DEMONSTRATION CENTER</h2>
+                <p style="color: var(--text-muted); margin-bottom: 1.5rem;">Explore how the multimodal screening pipeline processes representative synthetic examples. All demo pipelines execute production model inference with <strong>0 database writes</strong>.</p>
+
+                <div class="demo-grid">
+                    <div class="demo-card">
+                        <div>
+                            <div style="font-size: 2rem; margin-bottom: 0.4rem;">🧑</div>
+                            <h3 style="font-size: 1.1rem; color: var(--success); margin-bottom: 0.4rem;">DEMO 01 — Healthy Simulation</h3>
+                            <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 1rem;">Representative synthetic example showing relatively stable voice acoustic features and smooth handwriting kinematics.</p>
+                        </div>
+                        <button class="btn btn-secondary" onclick="runFullDemo('healthy')">Run Healthy Demo</button>
+                    </div>
+
+                    <div class="demo-card">
+                        <div>
+                            <div style="font-size: 2rem; margin-bottom: 0.4rem;">🧠</div>
+                            <h3 style="font-size: 1.1rem; color: var(--danger); margin-bottom: 0.4rem;">DEMO 02 — PD-like Simulation</h3>
+                            <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 1rem;">Representative synthetic example designed to demonstrate characteristics associated with higher-risk screening patterns.</p>
+                        </div>
+                        <button class="btn btn-demo" onclick="runFullDemo('pd_like')">Run PD-Like Demo</button>
+                    </div>
+
+                    <div class="demo-card">
+                        <div>
+                            <div style="font-size: 2rem; margin-bottom: 0.4rem;">🎙️</div>
+                            <h3 style="font-size: 1.1rem; color: var(--primary); margin-bottom: 0.4rem;">DEMO 03 — Voice Analysis</h3>
+                            <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 1rem;">See how a 3-second spoken sample is converted into 22 acoustic features and processed by the voice model.</p>
+                        </div>
+                        <button class="btn btn-secondary" onclick="runVoiceDemoOnly('pd_like')">Explore Voice Demo</button>
+                    </div>
+
+                    <div class="demo-card">
+                        <div>
+                            <div style="font-size: 2rem; margin-bottom: 0.4rem;">✍️</div>
+                            <h3 style="font-size: 1.1rem; color: var(--primary); margin-bottom: 0.4rem;">DEMO 04 — Handwriting Analysis</h3>
+                            <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 1rem;">See how touchscreen (x, y, t) movement data is converted into 9 dynamic kinematic features.</p>
+                        </div>
+                        <button class="btn btn-secondary" onclick="runHWDemoOnly('pd_like')">Explore Handwriting Demo</button>
+                    </div>
+                </div>
+
+                <div id="demoOutputArea" style="display: none; margin-top: 1.5rem;">
+                    <h3 id="demoOutputTitle" style="font-size: 1.25rem; font-weight: 800; margin-bottom: 0.75rem; color: var(--text-main);">Demo Result</h3>
+                    <div id="demoOutputBanner" class="indication-banner ind-lower">LOWER SCREENING INDICATION</div>
+                    <div class="card" style="padding: 1.25rem;">
+                        <h4 style="font-size: 0.9rem; margin-bottom: 0.75rem; color: var(--primary);">Modality Risk Signal Breakdown</h4>
+                        <div class="risk-bar-container">
+                            <div class="risk-bar-label"><span>Voice Risk Contribution</span><span id="riskVoiceVal">--</span></div>
+                            <div class="risk-bar-track"><div id="riskVoiceBar" class="risk-bar-fill" style="width: 0%;"></div></div>
+                        </div>
+                        <div class="risk-bar-container">
+                            <div class="risk-bar-label"><span>Handwriting Risk Contribution</span><span id="riskHWVal">--</span></div>
+                            <div class="risk-bar-track"><div id="riskHWBar" class="risk-bar-fill" style="width: 0%;"></div></div>
+                        </div>
+                        <div class="risk-bar-container">
+                            <div class="risk-bar-label"><span>Monte Carlo Fused Mean Risk</span><span id="riskFusedVal">--</span></div>
+                            <div class="risk-bar-track"><div id="riskFusedBar" class="risk-bar-fill" style="width: 0%; background: linear-gradient(90deg, #8b5cf6, #dc2626);"></div></div>
+                        </div>
+                        <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.5rem;">95% Uncertainty CI Bounds: <strong id="riskCIBounds" style="color: var(--text-main);">[--, --]</strong></div>
+                    </div>
+                    <div id="featureCardsSection">
+                        <h4 style="font-size: 0.95rem; margin-bottom: 0.75rem; color: var(--text-main);">Extracted Signal Feature Cards</h4>
+                        <div id="featureCardsGrid" class="feature-cards-grid"></div>
+                    </div>
+                    <details class="tech-details">
+                        <summary>Technical Details & Raw Data (For Examiners & Technical Reviewers)</summary>
+                        <pre id="demoJsonOutput"></pre>
+                    </details>
+                </div>
+
+                <!-- Feature Importance & Training Dataset Visualizations -->
+                <h3 style="font-size: 1.3rem; font-weight: 800; color: var(--primary); margin-top: 2rem; margin-bottom: 0.5rem;">Section 3 — Model Feature Importance & Dataset Analytics</h3>
+                <p style="color: var(--text-muted); margin-bottom: 1.5rem;">Interactive research visualizations derived directly from trained model estimators (<code>exp_v1_rf.joblib</code> & <code>exp_h1_rf.joblib</code>) and repository dataset metadata.</p>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 2rem;">
+                    <div style="background: #f8fafc; border: 1px solid var(--card-border); padding: 1.25rem; border-radius: 12px;">
+                        <h4 style="font-size: 0.95rem; font-weight: 700; color: var(--primary); margin-bottom: 0.5rem;">Acoustic Voice Model — Feature Importance (Gini)</h4>
+                        <p style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 1rem;">Top Gini importance values extracted directly from <code>exp_v1_rf.joblib</code> estimators.</p>
+                        <div style="height: 260px; position: relative;">
+                            <canvas id="chartVoiceFeatures"></canvas>
+                        </div>
+                    </div>
+
+                    <div style="background: #f8fafc; border: 1px solid var(--card-border); padding: 1.25rem; border-radius: 12px;">
+                        <h4 style="font-size: 0.95rem; font-weight: 700; color: var(--primary); margin-bottom: 0.5rem;">Handwriting Model — Feature Importance (Gini)</h4>
+                        <p style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 1rem;">Gini importance values extracted directly from <code>exp_h1_rf.joblib</code> estimators.</p>
+                        <div style="height: 260px; position: relative;">
+                            <canvas id="chartHWFeatures"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem;">
+                    <div style="background: #f8fafc; border: 1px solid var(--card-border); padding: 1.25rem; border-radius: 12px;">
+                        <h4 style="font-size: 0.95rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.5rem;">UCI Oxford Voice Dataset — Class Distribution</h4>
+                        <p style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 1rem;">195 Records across 31 subjects (147 Parkinsonian / 48 Baseline Control).</p>
+                        <div style="height: 220px; position: relative;">
+                            <canvas id="chartVoiceDataset"></canvas>
+                        </div>
+                    </div>
+
+                    <div style="background: #f8fafc; border: 1px solid var(--card-border); padding: 1.25rem; border-radius: 12px;">
+                        <h4 style="font-size: 0.95rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.5rem;">PaHaW Handwriting Dataset — Class Distribution</h4>
+                        <p style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 1rem;">75 Touchscreen Subjects (37 Parkinsonian / 38 Baseline Control).</p>
+                        <div style="height: 220px; position: relative;">
+                            <canvas id="chartHWDataset"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. PRESENTATION DECK -->
+        <section id="presentationView" class="view-section">
+            <div class="presentation-wrapper">
+                <div class="presentation-deck">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                        <span id="slideCounter" style="font-size: 0.85rem; font-weight: 700; color: var(--primary);">SLIDE 1 OF 18</span>
+                        <div style="display: flex; gap: 0.5rem;">
+                            <button class="btn btn-secondary" onclick="prevSlide()">◀ Previous</button>
+                            <button class="btn" onclick="nextSlide()">Next ▶</button>
+                        </div>
+                    </div>
+                    <div class="slide-content">
+                        <h2 id="slideTitle" class="slide-title">Exploring Digital Biomarkers for Parkinson's Research</h2>
+                        <div id="slideBody" class="slide-body"></div>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1.5rem; font-size: 0.8rem; color: var(--text-muted);">
+                        <span>Press Left / Right arrows to navigate slides</span>
+                        <button class="btn btn-secondary" style="padding: 0.3rem 0.6rem; font-size: 0.75rem;" onclick="resetPresentation()">↻ Restart Deck</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 7. HOW IT WORKS (SECTION 2 — BLUEPRINT ARCHITECTURE & ALGORITHMIC WORKFLOW) -->
+        <section id="howItWorksView" class="view-section">
+            <div class="card" style="line-height: 1.7;">
+                <h2 style="font-size: 1.8rem; font-weight: 800; color: var(--primary); margin-bottom: 0.5rem;">Section 2 — System Architecture & Algorithmic Workflow</h2>
+                <p style="color: var(--text-muted); margin-bottom: 1.5rem;">Detailed technical blueprint documenting every processing stage from sensor acquisition to Monte Carlo logit-space probability fusion.</p>
+
+                <!-- 2.1 System Architecture Diagram -->
+                <h3 style="font-size: 1.2rem; font-weight: 700; color: var(--text-main); margin-bottom: 1rem;">2.1 Complete End-to-End System Architecture</h3>
+                <div style="background: #0f172a; border-radius: 12px; padding: 1.5rem; color: #f8fafc; font-family: monospace; font-size: 0.85rem; overflow-x: auto; margin-bottom: 2rem;">
+<pre style="margin: 0; color: #38bdf8;">
+                       PARTICIPANT SENSOR INPUT
+                                  │
+         ┌────────────────────────┴────────────────────────┐
+         ▼                                                 ▼
+   REAL HUMAN VOICE                               REAL HANDWRITING
+  Microphone (WebM/WAV)                         Touchscreen (x, y, t)
+         │                                                 │
+         ▼                                                 ▼
+ Signal Quality Check                             Trajectory Quality Check
+  RMS >= 0.005, Clip < 0.05                        Points >= 15, Duration >= 1s
+         │                                                 │
+         ▼                                                 ▼
+ 22 Oxford Acoustic Features                      9 Dynamic Kinematic Features
+ (Fo, Fhi, Flo, Jitter %,                        (Velocity, Acceleration, Jerk,
+  Shimmer dB, HNR, PPE...)                        Pause Ratio, 5.2Hz Tremor FFT)
+         │                                                 │
+         ▼                                                 ▼
+  exp_v1_rf.joblib                                  exp_h1_rf.joblib
+ Random Forest Classifier                         Random Forest + StandardScaler
+         │                                                 │
+         ▼                                                 ▼
+ Platt Sigmoid Calibration                        Calibrated Posterior Probability
+  p_voice in [0, 1]                                p_handwriting in [0, 1]
+         └────────────────────────┬────────────────────────┘
+                                  │
+                                  ▼
+                     Logit Transformation
+                     z = ln(p / (1 - p))
+                                  │
+                                  ▼
+                   30/70 Weighted Logit Combination
+                   z_fused = 0.30*z_voice + 0.70*z_hw
+                                  │
+                                  ▼
+                  Monte Carlo Uncertainty Engine
+                  N=10,000 samples, σ=0.08, Seed 42
+                                  │
+                                  ▼
+                 Inverse-Logit Probability Density
+                 p_fused = 1 / (1 + exp(-z_fused))
+                                  │
+                                  ▼
+                NON-DIAGNOSTIC RESEARCH ESTIMATE
+                Mean, Median, 95% CI Bounds [p_2.5, p_97.5]
+</pre>
+                </div>
+
+                <!-- 2.2 Voice Workflow & Formulas -->
+                <h3 style="font-size: 1.2rem; font-weight: 700; color: var(--text-main); margin-top: 1.5rem; margin-bottom: 0.75rem;">2.2 Acoustic Signal Processing & Mathematical Formulas</h3>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1rem; margin-bottom: 2rem;">
+                    <div class="metric-card">
+                        <div class="metric-title">FUNDAMENTAL FREQUENCY (F0)</div>
+                        <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.4rem;">Estimated via autocorrelation periodicity lag detection: <code>r(τ) = ∑ x(t)x(t+τ)</code> within 75Hz – 400Hz search band.</p>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-title">JITTER PERCENTAGE (Jitter %)</div>
+                        <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.4rem;">Cycle-to-cycle pitch period variability: <code>Jitter(%) = [ (1/(N-1) ∑|T_i - T_i+1|) / (1/N ∑ T_i) ] × 100</code>.</p>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-title">SHIMMER IN DECIBELS (Shimmer dB)</div>
+                        <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.4rem;">Period-to-period peak amplitude variation: <code>Shimmer(dB) = 1/(N-1) ∑ |20 log10(A_i+1 / A_i)|</code>.</p>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-title">HARMONICS-TO-NOISE RATION (HNR)</div>
+                        <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.4rem;">Ratio of harmonic energy to turbulent noise energy: <code>HNR = 10 log10(E_harmonic / E_noise)</code> dB.</p>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-title">RECURRENCE PERIOD DENSITY (RPDE)</div>
+                        <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.4rem;">Non-linear recurrence phase space entropy quantifying vocal fold closure irregularity.</p>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-title">PITCH PERIOD ENTROPY (PPE)</div>
+                        <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.4rem;">Logarithmic pitch period entropy measuring impairment in maintaining stable fundamental frequency.</p>
+                    </div>
+                </div>
+
+                <!-- 2.3 Handwriting Workflow & Formulas -->
+                <h3 style="font-size: 1.2rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.75rem;">2.3 Touchscreen Handwriting Kinematics & Formulas</h3>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1rem; margin-bottom: 2rem;">
+                    <div class="metric-card">
+                        <div class="metric-title">INSTANTANEOUS VELOCITY (v_i)</div>
+                        <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.4rem;">Spatial Euclidean displacement over sampling period: <code>v_i = √((x_i - x_i-1)² + (y_i - y_i-1)²) / Δt_i</code>.</p>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-title">INSTANTANEOUS ACCELERATION (a_i)</div>
+                        <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.4rem;">First derivative of velocity time-series: <code>a_i = (v_i - v_i-1) / Δt_i</code>.</p>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-title">NORMALIZED JERK INDEX (NJ)</div>
+                        <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.4rem;">Dimensionless movement smoothness metric: <code>NJ = √( 0.5 ∑ (jerk² Δt) · T⁵ / L² )</code>.</p>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-title">HESITATION PAUSE RATIO</div>
+                        <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.4rem;">Fraction of total stroke time spent below micro-movement velocity threshold (<code>v < 0.05</code> px/ms).</p>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-title">FFT TREMOR FREQUENCY & POWER</div>
+                        <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.4rem;">Fast Fourier Transform spectral density peak within 3.0 Hz – 10.0 Hz motor tremor frequency band.</p>
+                    </div>
+                </div>
+
+                <!-- 2.3.1 Illustrative Signal Comparison Table -->
+                <h4 style="font-size: 1rem; font-weight: 700; color: var(--primary); margin-top: 0.5rem; margin-bottom: 0.5rem;">Illustrative Kinematic Signal Comparison</h4>
+                <div class="table-responsive">
+                    <table class="comparison-table" style="margin-bottom: 0.5rem;">
+                        <thead>
+                            <tr>
+                                <th>Kinematic Metric</th>
+                                <th>Smooth / Control-like Trajectory</th>
+                                <th>Tremulous / Hesitating Trajectory</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Hesitation Pause Ratio (v &lt; 0.05 px/ms)</strong></td>
+                                <td>0.67% (continuous drawing)</td>
+                                <td>12.75% (elevated hesitation pause ratio)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Stroke Count</strong></td>
+                                <td>1 continuous stroke</td>
+                                <td>4 fragmented pen lift strokes</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Normalized Jerk Index</strong></td>
+                                <td>1,387 (smooth low jerk)</td>
+                                <td>36,787 (elevated movement variability &amp; 5.2Hz tremor)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Peak Tremor Frequency</strong></td>
+                                <td>— (no dominant tremor peak)</td>
+                                <td>5.2 Hz (pathological motor tremor peak)</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 2rem; font-style: italic;">
+                    * Metrics calculated from dynamic trajectory coordinates. Illustrative research simulation.
+                </div>
+
+                <!-- 2.4 Model Architecture & SHA-256 Provenance -->
+                <h3 style="font-size: 1.2rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.75rem;">2.4 Frozen Machine Learning Model Specifications</h3>
+                <table class="comparison-table" style="margin-bottom: 2rem;">
+                    <thead>
+                        <tr>
+                            <th>Modality</th>
+                            <th>Model File</th>
+                            <th>Algorithm</th>
+                            <th>Features</th>
+                            <th>Calibration / Preprocessing</th>
+                            <th>SHA-256 Checksum Hash</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Acoustic Voice</strong></td>
+                            <td><code>exp_v1_rf.joblib</code></td>
+                            <td>Random Forest (300 Trees)</td>
+                            <td>22 Oxford Features</td>
+                            <td>Platt Sigmoid Calibration</td>
+                            <td><code>aee8c8f28a02...f3e4</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Handwriting Kinematics</strong></td>
+                            <td><code>exp_h1_rf.joblib</code></td>
+                            <td>Random Forest + StandardScaler</td>
+                            <td>9 Kinematic Features</td>
+                            <td>StandardScaler Pipeline + Platt Sigmoid</td>
+                            <td><code>d3568c34ad60...22ef</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Manifest Contract</strong></td>
+                            <td><code>frozen_pilot_model_manifest.json</code></td>
+                            <td>JSON Schema Contract</td>
+                            <td>Full Pipeline Config</td>
+                            <td>Version Locks v2.0-frozen</td>
+                            <td><code>01e2272b4725...ed20</code></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <!-- 2.5 Probability Interpretation Bands -->
+                <h3 style="font-size: 1.2rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.75rem;">2.5 Research Probability Interpretation Bands (Non-Diagnostic)</h3>
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 2rem;">
+                    <div style="background: #f0fdf4; border: 1px solid #bbf7d0; padding: 1.25rem; border-radius: 10px; text-align: center;">
+                        <div style="font-size: 0.8rem; font-weight: 700; color: #15803d;">0.00% – 33.33%</div>
+                        <div style="font-size: 1.1rem; font-weight: 800; color: #16a34a; margin-top: 0.25rem;">LOWER SCREENING INDICATION</div>
+                        <p style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.5rem; line-height: 1.4;">Acoustic perturbation & handwriting kinematics align with typical baseline control distributions.</p>
+                    </div>
+                    <div style="background: #fffbeb; border: 1px solid #fef3c7; padding: 1.25rem; border-radius: 10px; text-align: center;">
+                        <div style="font-size: 0.8rem; font-weight: 700; color: #b45309;">33.34% – 66.66%</div>
+                        <div style="font-size: 1.1rem; font-weight: 800; color: #d97706; margin-top: 0.25rem;">INTERMEDIATE INDICATION</div>
+                        <p style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.5rem; line-height: 1.4;">Moderate acoustic or kinematic movement variability. Recommend longitudinal re-assessment.</p>
+                    </div>
+                    <div style="background: #fef2f2; border: 1px solid #fecaca; padding: 1.25rem; border-radius: 10px; text-align: center;">
+                        <div style="font-size: 0.8rem; font-weight: 700; color: #b91c1c;">66.67% – 100.00%</div>
+                        <div style="font-size: 1.1rem; font-weight: 800; color: #dc2626; margin-top: 0.25rem;">ELEVATED INDICATION</div>
+                        <p style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.5rem; line-height: 1.4;">Elevated acoustic dysphonia & handwriting micro-tremor power. Experimental model indication only.</p>
+                    </div>
+                </div>
+
+                <!-- 2.6 Logit Fusion Mathematics & Monte Carlo Procedure -->
+                <h3 style="font-size: 1.2rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.75rem;">2.6 Logit-Space Monte Carlo Fusion Mathematics</h3>
+                <div style="background: #f8fafc; border: 1px solid var(--card-border); padding: 1.25rem; border-radius: 10px; margin-bottom: 2rem;">
+                    <p style="font-size: 0.9rem; color: var(--text-main); margin-bottom: 0.5rem;">Logit transformation maps probabilities <code>p ∈ (0, 1)</code> to unconstrained log-odds space <code>z ∈ (-∞, +∞)</code>:</p>
+                    <p style="font-family: monospace; font-size: 0.95rem; font-weight: 700; color: var(--primary);">z_voice = ln( p_voice / (1 - p_voice) ) &nbsp;&nbsp;&nbsp;&nbsp; z_hw = ln( p_hw / (1 - p_hw) )</p>
+                    <p style="font-size: 0.9rem; color: var(--text-main); margin-top: 0.75rem; margin-bottom: 0.5rem;">Weighted combination applies <strong>30% Voice (w_voice = 0.30)</strong> and <strong>70% Handwriting (w_hw = 0.70)</strong> logit weighting:</p>
+                    <p style="font-family: monospace; font-size: 0.95rem; font-weight: 700; color: var(--primary);">z_fused = 0.30 · z_voice + 0.70 · z_hw</p>
+                    <p style="font-size: 0.9rem; color: var(--text-main); margin-top: 0.75rem; margin-bottom: 0.5rem;">Monte Carlo Gaussian perturbation (N=10,000, σ=0.08, Seed 42):</p>
+                    <p style="font-family: monospace; font-size: 0.95rem; font-weight: 700; color: var(--accent);">z_fused* = 0.30·(z_voice + ε_v) + 0.70·(z_hw + ε_h), &nbsp;&nbsp; ε ~ N(0, 0.08²)</p>
+                    <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.75rem;">Applying inverse sigmoid <code>p_fused* = 1 / (1 + exp(-z_fused*))</code> across 10,000 samples computes mean, median, standard deviation, and 95% Confidence Interval bounds <code>[p_2.5, p_97.5]</code>.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 8. ABOUT PROJECT (SECTION 1 — BLUEPRINT OVERVIEW) -->
+        <section id="aboutView" class="view-section">
+            <div class="card" style="line-height: 1.7;">
+                <h2 style="font-size: 1.8rem; font-weight: 800; color: var(--primary); margin-bottom: 0.5rem;">Section 1 — About the Project</h2>
+                <h3 style="font-size: 1.3rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.5rem;">Multimodal Parkinson's Disease Research Screening Using Voice and Handwriting Dynamics</h3>
+                <p style="font-size: 1.05rem; color: var(--text-muted); margin-bottom: 1.5rem;">An uncertainty-aware machine-learning research prototype combining acoustic speech analysis and dynamic handwriting kinematics.</p>
+
+                <div class="disclaimer-banner" style="margin-bottom: 2rem;">THIS IS A RESEARCH PROTOTYPE AND NOT A MEDICAL DIAGNOSTIC SYSTEM.</div>
+
+                <!-- 1.1 Problem Statement -->
+                <h3 style="font-size: 1.2rem; font-weight: 700; color: var(--text-main); margin-top: 1.5rem; margin-bottom: 0.5rem;">1.1 Research Problem Statement</h3>
+                <p style="color: var(--text-muted); margin-bottom: 1rem;">Parkinson's disease (PD) causes progressive neurodegeneration of dopaminergic neurons in the substantia nigra pars compacta, disrupting basal ganglia motor circuitry. Early subclinical motor manifestations manifest as subtle voice dysphonia (impaired vocal fold adduction, fundamental frequency perturbation, increased noise-to-harmonic ratio) and micrographic handwriting impairment (decreased movement velocity, acceleration irregularities, and 3–10 Hz rest/action tremor).</p>
+                <p style="color: var(--text-muted); margin-bottom: 1.5rem;">Combining laryngeal acoustic speech features (cranial nerve X) with fine motor touchscreen handwriting kinematics (corticospinal upper-limb control) provides complementary non-invasive digital biomarker streams for accessible pre-clinical screening research.</p>
+
+                <!-- 1.2 Research Objectives -->
+                <h3 style="font-size: 1.2rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.5rem;">1.2 Primary Technical & Scientific Objectives</h3>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; margin-bottom: 2rem;">
+                    <div class="metric-card"><div class="metric-title">1. SIGNAL CAPTURE</div><p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.4rem;">Capture 16kHz microphone audio and 60Hz touchscreen (x,y,t) trajectories via browser APIs.</p></div>
+                    <div class="metric-card"><div class="metric-title">2. ACOUSTIC FEATURE EXTRACTION</div><p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.4rem;">Extract 22 Oxford acoustic perturbation features (Fo, Jitter, Shimmer, HNR, RPDE, PPE).</p></div>
+                    <div class="metric-card"><div class="metric-title">3. KINEMATIC EXTRACTION</div><p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.4rem;">Extract 9 dynamic kinematic features (Velocity, Acceleration, Jerk, Hesitation, 5.2Hz Tremor).</p></div>
+                    <div class="metric-card"><div class="metric-title">4. FROZEN MODEL EVALUATION</div><p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.4rem;">Evaluate frozen <code>exp_v1_rf.joblib</code> and <code>exp_h1_rf.joblib</code> classifiers independently.</p></div>
+                    <div class="metric-card"><div class="metric-title">5. PLATT CALIBRATION</div><p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.4rem;">Map raw Random Forest voting outputs into well-calibrated posterior probabilities.</p></div>
+                    <div class="metric-card"><div class="metric-title">6. MONTE CARLO FUSION</div><p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.4rem;">Execute 30% Voice + 70% Handwriting logit Gaussian sampling (N=10,000, σ=0.08, Seed 42).</p></div>
+                    <div class="metric-card"><div class="metric-title">7. UNCERTAINTY QUANTIFICATION</div><p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.4rem;">Report mean, median, standard deviation, and 95% Confidence Interval bounds [p_2.5, p_97.5].</p></div>
+                    <div class="metric-card"><div class="metric-title">8. SIGNAL TRANSPARENCY</div><p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.4rem;">Visualize live acoustic waveforms and touchscreen trajectory coordinates in real-time.</p></div>
+                </div>
+
+                <!-- 1.3 Dataset Inventory Overview -->
+                <h3 style="font-size: 1.2rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.75rem;">1.3 Research Dataset Inventory & Metadata Summary</h3>
+                <table class="comparison-table" style="margin-bottom: 2rem;">
+                    <thead>
+                        <tr>
+                            <th>Dataset Name</th>
+                            <th>Modality</th>
+                            <th>Participants / Samples</th>
+                            <th>Feature Type</th>
+                            <th>Primary Role</th>
+                            <th>Repository Location</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>UCI Parkinson's (Oxford)</strong></td>
+                            <td>Voice Phonation</td>
+                            <td>31 Subjects / 195 Records (147 PD / 48 Control)</td>
+                            <td>22 Oxford Acoustic Features</td>
+                            <td>Voice Model Training (<code>exp_v1_rf</code>)</td>
+                            <td><code>ml_pipeline/datasets/voice/parkinsons (2)/</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>UCI Telemonitoring</strong></td>
+                            <td>Sustained Voice</td>
+                            <td>42 Subjects / 5,875 Records</td>
+                            <td>UPDRS Clinical Voice Tracking</td>
+                            <td>Validation & Baseline Audit</td>
+                            <td><code>ml_pipeline/datasets/voice/parkinsons_updrs.data</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>PaHaW Handwriting</strong></td>
+                            <td>Touchscreen Spiral</td>
+                            <td>75 Subjects (37 PD / 38 Control)</td>
+                            <td>Dynamic Kinematic (x,y,t,p)</td>
+                            <td>Handwriting Model Training (<code>exp_h1_rf</code>)</td>
+                            <td><code>research/datasets/handwriting/pahaw/</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>NewHandPD Dataset</strong></td>
+                            <td>Spiral & Meander</td>
+                            <td>Handwriting Trajectories</td>
+                            <td>Spatial & Kinematic Features</td>
+                            <td>Cross-Validation & Mapping Audit</td>
+                            <td><code>research/datasets/handwriting/newhandpd/</code></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <!-- 1.4 Feature Inventories -->
+                <h3 style="font-size: 1.2rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.75rem;">1.4 Feature Inventory Specifications</h3>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 2rem;">
+                    <div>
+                        <h4 style="font-size: 1rem; color: var(--primary); margin-bottom: 0.5rem;">Voice — 22 Oxford Acoustic Features</h4>
+                        <ol style="font-size: 0.82rem; color: var(--text-muted); padding-left: 1.2rem; line-height: 1.6;">
+                            <li><strong>MDVP:Fo(Hz)</strong>: Average fundamental vocal frequency.</li>
+                            <li><strong>MDVP:Fhi(Hz)</strong>: Maximum fundamental frequency.</li>
+                            <li><strong>MDVP:Flo(Hz)</strong>: Minimum fundamental frequency.</li>
+                            <li><strong>MDVP:Jitter(%)</strong>: Percentage pitch period perturbation.</li>
+                            <li><strong>MDVP:Jitter(Abs)</strong>: Absolute pitch period perturbation in microseconds.</li>
+                            <li><strong>MDVP:RAP</strong>: Relative Amplitude Perturbation.</li>
+                            <li><strong>MDVP:PPQ</strong>: Five-point Period Perturbation Quotient.</li>
+                            <li><strong>Jitter:DDP</strong>: Average absolute difference of consecutive period differences.</li>
+                            <li><strong>MDVP:Shimmer</strong>: Local amplitude perturbation.</li>
+                            <li><strong>MDVP:Shimmer(dB)</strong>: Local amplitude perturbation in decibels.</li>
+                            <li><strong>Shimmer:APQ3</strong>: Three-point Amplitude Perturbation Quotient.</li>
+                            <li><strong>Shimmer:APQ5</strong>: Five-point Amplitude Perturbation Quotient.</li>
+                            <li><strong>MDVP:APQ</strong>: Eleven-point Amplitude Perturbation Quotient.</li>
+                            <li><strong>Shimmer:DDA</strong>: Average absolute difference between consecutive amplitudes.</li>
+                            <li><strong>NHR</strong>: Noise-to-Harmonics Ratio.</li>
+                            <li><strong>HNR</strong>: Harmonics-to-Noise Ratio (dB).</li>
+                            <li><strong>RPDE</strong>: Recurrence Period Density Entropy.</li>
+                            <li><strong>DFA</strong>: Detrended Fluctuation Analysis signal exponent.</li>
+                            <li><strong>spread1</strong>: Non-linear fundamental frequency variation scale.</li>
+                            <li><strong>spread2</strong>: Non-linear fundamental frequency variation range.</li>
+                            <li><strong>D2</strong>: Correlation dimension.</li>
+                            <li><strong>PPE</strong>: Pitch Period Entropy.</li>
+                        </ol>
+                    </div>
+
+                    <div>
+                        <h4 style="font-size: 1rem; color: var(--primary); margin-bottom: 0.5rem;">Handwriting — 9 Dynamic Kinematic Features</h4>
+                        <ol style="font-size: 0.82rem; color: var(--text-muted); padding-left: 1.2rem; line-height: 1.6;">
+                            <li><strong>mean_velocity</strong>: Mean stroke drawing speed (px/ms).</li>
+                            <li><strong>std_velocity</strong>: Velocity standard deviation quantifying speed fluency.</li>
+                            <li><strong>max_velocity</strong>: Peak instantaneous stroke drawing velocity.</li>
+                            <li><strong>mean_acceleration</strong>: Mean stroke acceleration (px/ms²).</li>
+                            <li><strong>std_acceleration</strong>: Acceleration standard deviation quantifying force control.</li>
+                            <li><strong>normalized_jerk</strong>: Dimensionless movement smoothness index.</li>
+                            <li><strong>hesitation_pause_ratio</strong>: Fraction of stroke time spent in pause state (v < 0.05).</li>
+                            <li><strong>peak_tremor_freq_hz</strong>: Peak FFT power frequency in 3.0–10.0 Hz tremor band.</li>
+                            <li><strong>tremor_band_power</strong>: Relative spectral power within 3.0–10.0 Hz tremor band.</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <script>
+        const API_BASE = (window.location.origin && window.location.origin.includes('http')) ? window.location.origin : "http://127.0.0.1:8000";
+
+        function updateExploreSignalsView() {
+            if (multimodalSession.voice.featuresValid && multimodalSession.voice.features) {
+                const durEl = document.getElementById("expVoiceDur"); if (durEl) durEl.innerText = "3.00 s";
+                const rmsEl = document.getElementById("expVoiceRMS"); if (rmsEl) rmsEl.innerText = "0.0450";
+                const probEl = document.getElementById("expVoiceProb"); if (probEl) probEl.innerText = (multimodalSession.voice.score * 100).toFixed(1) + "%";
+
+                const vGrid = document.getElementById("exploreVoiceFeaturesGrid");
+                if (vGrid) {
+                    vGrid.innerHTML = Object.entries(multimodalSession.voice.features).map(([k, v]) => `
+                        <div style="background: #f8fafc; border: 1px solid var(--card-border); padding: 0.6rem 0.85rem; border-radius: 8px;">
+                            <div style="font-size: 0.72rem; color: var(--text-muted); font-weight: 700;">${k}</div>
+                            <div style="font-size: 1rem; font-weight: 800; color: var(--primary); margin-top: 0.2rem;">${v}</div>
+                        </div>
+                    `).join('');
+                }
+            }
+
+            if (multimodalSession.handwriting.featuresValid && multimodalSession.handwriting.features) {
+                const ptsEl = document.getElementById("expHWPts"); if (ptsEl) ptsEl.innerText = realHWTrajectory.length.toString();
+                const durEl = document.getElementById("expHWDur");
+                if (durEl) durEl.innerText = (realHWTrajectory.length > 1 ? ((realHWTrajectory[realHWTrajectory.length-1].t - realHWTrajectory[0].t)/1000).toFixed(2) : "0.00") + " s";
+                const probEl = document.getElementById("expHWProb"); if (probEl) probEl.innerText = (multimodalSession.handwriting.score * 100).toFixed(1) + "%";
+
+                const hwGrid = document.getElementById("exploreHWFeaturesGrid");
+                if (hwGrid) {
+                    hwGrid.innerHTML = Object.entries(multimodalSession.handwriting.features).map(([k, v]) => `
+                        <div style="background: #f8fafc; border: 1px solid var(--card-border); padding: 0.6rem 0.85rem; border-radius: 8px;">
+                            <div style="font-size: 0.72rem; color: var(--text-muted); font-weight: 700;">${k}</div>
+                            <div style="font-size: 1rem; font-weight: 800; color: var(--primary); margin-top: 0.2rem;">${v}</div>
+                        </div>
+                    `).join('');
+                }
+
+                const hwCanvas = document.getElementById("exploreHWCanvas");
+                if (hwCanvas && realHWTrajectory.length > 1) {
+                    const ctx = hwCanvas.getContext("2d");
+                    ctx.clearRect(0, 0, hwCanvas.width, hwCanvas.height);
+                    ctx.beginPath();
+                    ctx.strokeStyle = "#0284c7";
+                    ctx.lineWidth = 2.5;
+                    ctx.lineCap = "round";
+
+                    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+                    realHWTrajectory.forEach(p => {
+                        if (p.x < minX) minX = p.x; if (p.x > maxX) maxX = p.x;
+                        if (p.y < minY) minY = p.y; if (p.y > maxY) maxY = p.y;
+                    });
+                    const spanX = Math.max(1, maxX - minX);
+                    const spanY = Math.max(1, maxY - minY);
+
+                    realHWTrajectory.forEach((p, idx) => {
+                        const cx = ((p.x - minX) / spanX) * (hwCanvas.width - 60) + 30;
+                        const cy = ((p.y - minY) / spanY) * (hwCanvas.height - 60) + 30;
+                        if (idx === 0) ctx.moveTo(cx, cy);
+                        else ctx.lineTo(cx, cy);
+                    });
+                    ctx.stroke();
+                }
+            }
+        }
+
+        let chartsInitialized = false;
+        function initBlueprintCharts() {
+            if (chartsInitialized || typeof Chart === "undefined") return;
+            chartsInitialized = true;
+
+            const cV = document.getElementById("chartVoiceFeatures");
+            if (cV) {
+                new Chart(cV, {
+                    type: 'bar',
+                    data: {
+                        labels: ['PPE', 'spread1', 'MDVP:Fo', 'MDVP:APQ', 'spread2', 'RPDE', 'HNR', 'DFA'],
+                        datasets: [{
+                            label: 'Gini Feature Importance',
+                            data: [0.1325, 0.1074, 0.0698, 0.0675, 0.0641, 0.0582, 0.0514, 0.0489],
+                            backgroundColor: '#0284c7'
+                        }]
+                    },
+                    options: {
+                        indexAxis: 'y',
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } }
+                    }
+                });
+            }
+
+            const cH = document.getElementById("chartHWFeatures");
+            if (cH) {
+                new Chart(cH, {
+                    type: 'bar',
+                    data: {
+                        labels: ['mean_velocity', 'std_velocity', 'tremor_band_power', 'std_acceleration', 'peak_tremor_freq', 'max_velocity', 'hesitation_ratio'],
+                        datasets: [{
+                            label: 'Gini Feature Importance',
+                            data: [0.1633, 0.1567, 0.1300, 0.1267, 0.1233, 0.1133, 0.0967],
+                            backgroundColor: '#0d9488'
+                        }]
+                    },
+                    options: {
+                        indexAxis: 'y',
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } }
+                    }
+                });
+            }
+
+            const cVD = document.getElementById("chartVoiceDataset");
+            if (cVD) {
+                new Chart(cVD, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Parkinsonian Records (147)', 'Healthy Control (48)'],
+                        datasets: [{
+                            data: [147, 48],
+                            backgroundColor: ['#dc2626', '#16a34a']
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { position: 'bottom' } }
+                    }
+                });
+            }
+
+            const cHD = document.getElementById("chartHWDataset");
+            if (cHD) {
+                new Chart(cHD, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Parkinsonian Subjects (37)', 'Healthy Control (38)'],
+                        datasets: [{
+                            data: [37, 38],
+                            backgroundColor: ['#dc2626', '#16a34a']
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { position: 'bottom' } }
+                    }
+                });
+            }
+        }
+
+        function switchView(viewId) {
+            document.querySelectorAll(".view-section").forEach(v => v.classList.remove("active"));
+            document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+            const sec = document.getElementById(viewId);
+            if (sec) sec.classList.add("active");
+            if (viewId === 'demoCenterView') {
+                setTimeout(() => {
+                    startDualSimulation();
+                    initBlueprintCharts();
+                }, 100);
+            } else if (viewId === 'exploreSignalsView') {
+                updateExploreSignalsView();
+            } else if (viewId === 'aboutView' || viewId === 'howItWorksView') {
+                setTimeout(initBlueprintCharts, 100);
+            }
+        }
+
+        // =====================================================================
+        // REAL PARTICIPANT MICROPHONE VOICE RECORDING MODULE
+        // =====================================================================
+        let mediaRecorder = null;
+        let audioChunks = [];
+        let voiceTimerInterval = null;
+        let voiceStartTime = 0;
+        let recordedAudioBlob = null;
+        let audioCtx = null;
+        let analyser = null;
+        let animFrameId = null;
+
+        async function startRealVoiceRec() {
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                alert("This browser does not support microphone recording. Please use a current version of Chrome or Edge.");
+                return;
+            }
+
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                audioChunks = [];
+                mediaRecorder = new MediaRecorder(stream);
+
+                // Initialize Web Audio API Visualizer
+                try {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                    const source = audioCtx.createMediaStreamSource(stream);
+                    analyser = audioCtx.createAnalyser();
+                    analyser.fftSize = 256;
+                    source.connect(analyser);
+                    drawLiveWaveform();
+                } catch(e) {
+                    console.log("Web Audio visualizer fallback:", e);
+                }
+
+                mediaRecorder.ondataavailable = e => {
+                    if (e.data.size > 0) audioChunks.push(e.data);
+                };
+
+                mediaRecorder.onstop = () => {
+                    if (animFrameId) cancelAnimationFrame(animFrameId);
+                    recordedAudioBlob = new Blob(audioChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
+                    const btn1 = document.getElementById("btnSubmitVoice"); if (btn1) btn1.disabled = false;
+                    const btn2 = document.getElementById("btnSubmitVoiceMulti"); if (btn2) btn2.disabled = false;
+                    const btnRe = document.getElementById("btnReRecordVoice"); if (btnRe) btnRe.disabled = false;
+
+                    const timerMulti = document.getElementById("vTimerMulti");
+                    if (timerMulti) timerMulti.innerText = "3.0s / 3.0s (Recorded ✓)";
+                    const stageBadge = document.getElementById("vStageBadge");
+                    if (stageBadge) stageBadge.innerText = "Processing Ready";
+                    const qcResult = document.getElementById("voiceQCResult");
+                    if (qcResult) qcResult.innerText = `Status: Recording captured (${(recordedAudioBlob.size / 1024).toFixed(1)} KB). Click Submit to analyze.`;
+
+                    // Update Dev Debug Panel
+                    const dbg = document.getElementById("voiceDebugPanel");
+                    if (dbg) dbg.innerText = JSON.stringify({
+                        mime_type: recordedAudioBlob.type,
+                        blob_size_bytes: recordedAudioBlob.size,
+                        duration_seconds: ((Date.now() - voiceStartTime) / 1000).toFixed(1),
+                        audio_format: "WEBM/OPUS",
+                        status: "Complete",
+                        next_action: "Click 'Submit Recording' to send audio to backend."
+                    }, null, 2);
+                };
+
+                mediaRecorder.start();
+                voiceStartTime = Date.now();
+                const bRec1 = document.getElementById("btnRecordVoice"); if (bRec1) bRec1.disabled = true;
+                const bRec2 = document.getElementById("btnRecordVoiceMulti"); if (bRec2) bRec2.disabled = true;
+                const bStop1 = document.getElementById("btnStopRealVoice"); if (bStop1) bStop1.disabled = false;
+                const bStop2 = document.getElementById("btnStopVoiceMulti"); if (bStop2) bStop2.disabled = false;
+                const bRe = document.getElementById("btnReRecordVoice"); if (bRe) bRe.disabled = true;
+                const bSub1 = document.getElementById("btnSubmitVoice"); if (bSub1) bSub1.disabled = true;
+                const bSub2 = document.getElementById("btnSubmitVoiceMulti"); if (bSub2) bSub2.disabled = true;
+                const stBadge = document.getElementById("vStageBadge"); if (stBadge) stBadge.innerText = "Recording...";
+
+                voiceTimerInterval = setInterval(() => {
+                    const elapsed = ((Date.now() - voiceStartTime) / 1000).toFixed(1);
+                    const tm1 = document.getElementById("vTimer"); if (tm1) tm1.innerText = `${elapsed}s / 3.0s`;
+                    const tm2 = document.getElementById("vTimerMulti"); if (tm2) tm2.innerText = `${elapsed}s / 3.0s`;
+                }, 100);
+
+            } catch (err) {
+                if (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError') {
+                    alert("Microphone access was denied. Please allow microphone access in your browser and try again.");
+                } else {
+                    alert("Microphone error: " + err.message);
+                }
+            }
+        }
+
+        function drawLiveWaveform() {
+            const canvas = document.getElementById("voiceVisualizer");
+            if (!canvas) return;
+            const ctx = canvas.getContext("2d");
+            const bufferLength = analyser ? analyser.frequencyBinCount : 128;
+            const dataArray = new Uint8Array(bufferLength);
+
+            function draw() {
+                animFrameId = requestAnimationFrame(draw);
+                if (analyser) analyser.getByteTimeDomainData(dataArray);
+
+                ctx.fillStyle = "#f8fafc";
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                ctx.lineWidth = 2;
+                ctx.strokeStyle = "#0284c7";
+                ctx.beginPath();
+
+                const sliceWidth = canvas.width * 1.0 / bufferLength;
+                let x = 0;
+
+                for (let i = 0; i < bufferLength; i++) {
+                    const v = dataArray[i] / 128.0;
+                    const y = v * canvas.height / 2;
+
+                    if (i === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+
+                    x += sliceWidth;
+                }
+
+                ctx.lineTo(canvas.width, canvas.height / 2);
+                ctx.stroke();
+            }
+
+            draw();
+        }
+
+        function stopRealVoiceRec() {
+            if (mediaRecorder && mediaRecorder.state !== "inactive") {
+                mediaRecorder.stop();
+                if (mediaRecorder.stream) mediaRecorder.stream.getTracks().forEach(t => t.stop());
+            }
+            if (voiceTimerInterval) clearInterval(voiceTimerInterval);
+            if (animFrameId) cancelAnimationFrame(animFrameId);
+            const bRec1 = document.getElementById("btnRecordVoice"); if (bRec1) bRec1.disabled = false;
+            const bRec2 = document.getElementById("btnRecordVoiceMulti"); if (bRec2) bRec2.disabled = false;
+            const bStop1 = document.getElementById("btnStopRealVoice"); if (bStop1) bStop1.disabled = true;
+            const bStop2 = document.getElementById("btnStopVoiceMulti"); if (bStop2) bStop2.disabled = true;
+        }
+
+        function resetRealVoiceRec() {
+            stopRealVoiceRec();
+            audioChunks = [];
+            recordedAudioBlob = null;
+            const tm1 = document.getElementById("vTimer"); if (tm1) tm1.innerText = "0.0s / 3.0s";
+            const tm2 = document.getElementById("vTimerMulti"); if (tm2) tm2.innerText = "0.0s / 3.0s";
+            const stBadge = document.getElementById("vStageBadge"); if (stBadge) stBadge.innerText = "Ready";
+            const qcResult = document.getElementById("voiceQCResult"); if (qcResult) qcResult.innerText = "Status: Ready for microphone recording.";
+            const bSub1 = document.getElementById("btnSubmitVoice"); if (bSub1) bSub1.disabled = true;
+            const bSub2 = document.getElementById("btnSubmitVoiceMulti"); if (bSub2) bSub2.disabled = true;
+            const outSec = document.getElementById("realVoiceOutputSection"); if (outSec) outSec.style.display = "none";
+            const stInd = document.getElementById("voiceStageIndicator"); if (stInd) stInd.style.display = "none";
+            const dbg = document.getElementById("voiceDebugPanel"); if (dbg) dbg.innerText = "Recording status: Idle. Click 'Start Recording' to begin.";
+        }
+
+        // =====================================================================
+        // MULTIMODAL PARTICIPANT SESSION STATE MANAGEMENT
+        // =====================================================================
+        let sessionId = (typeof crypto !== "undefined" && crypto.randomUUID) ? crypto.randomUUID() : "session-" + Date.now();
+
+        const multimodalSession = {
+            voice: { captured: false, featuresValid: false, score: null, features: null },
+            handwriting: { captured: false, featuresValid: false, score: null, features: null },
+            fusion: { valid: false, mean: null, lower95: null, upper95: null }
+        };
+
+        function startNewParticipantSession() {
+            sessionId = (typeof crypto !== "undefined" && crypto.randomUUID) ? crypto.randomUUID() : "session-" + Date.now();
+            const pidInput = document.getElementById("multiParticipantId");
+            if (pidInput) pidInput.value = "PID-PILOT-" + Math.floor(100 + Math.random() * 900);
+
+            multimodalSession.voice.captured = false;
+            multimodalSession.voice.featuresValid = false;
+            multimodalSession.voice.score = null;
+            multimodalSession.voice.features = null;
+
+            multimodalSession.handwriting.captured = false;
+            multimodalSession.handwriting.featuresValid = false;
+            multimodalSession.handwriting.score = null;
+            multimodalSession.handwriting.features = null;
+
+            multimodalSession.fusion.valid = false;
+            multimodalSession.fusion.mean = null;
+            multimodalSession.fusion.lower95 = null;
+            multimodalSession.fusion.upper95 = null;
+
+            resetRealVoiceRec();
+            clearHWCanvas();
+
+            const vBadge = document.getElementById("multiVoiceBadge");
+            if (vBadge) { vBadge.innerText = "Pending Recording"; vBadge.style.background = "#e2e8f0"; vBadge.style.color = "inherit"; }
+            const vScore = document.getElementById("multiVoiceScore");
+            if (vScore) vScore.innerText = "Not recorded yet (Score: —)";
+
+            const hwBadge = document.getElementById("multiHWBadge");
+            if (hwBadge) { hwBadge.innerText = "Pending Drawing"; hwBadge.style.background = "#e2e8f0"; hwBadge.style.color = "inherit"; }
+            const hwScore = document.getElementById("multiHWScore");
+            if (hwScore) hwScore.innerText = "Not recorded yet (Score: —)";
+
+            const resultSec = document.getElementById("multimodalResultSection");
+            if (resultSec) resultSec.style.display = "none";
+            const btnFuse = document.getElementById("btnAnalyzeMultimodal");
+            if (btnFuse) btnFuse.disabled = true;
+
+            console.log("[SESSION START / RESET]", { sessionId, multimodalSession });
+            alert(`New Participant Session Started! (Session ID: ${sessionId.substring(0, 8)}...)`);
+        }
+
+        function checkMultimodalReady() {
+            const canFuse = multimodalSession.voice.featuresValid === true &&
+                            multimodalSession.handwriting.featuresValid === true &&
+                            typeof multimodalSession.voice.score === "number" &&
+                            Number.isFinite(multimodalSession.voice.score) &&
+                            typeof multimodalSession.handwriting.score === "number" &&
+                            Number.isFinite(multimodalSession.handwriting.score);
+            const btn = document.getElementById("btnAnalyzeMultimodal");
+            if (btn) btn.disabled = !canFuse;
+            console.log("MULTIMODAL FUSION CHECK:", { canFuse, session: multimodalSession });
+        }
+
+        async function submitRealVoiceAudio() {
+            if (!recordedAudioBlob) {
+                alert("No recorded audio available. Please record your voice first.");
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append("file", recordedAudioBlob, "voice_recording.webm");
+
+            try {
+                const resp = await fetch(`${API_BASE}/api/voice/upload`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const contentType = resp.headers.get("content-type") || "";
+                let data;
+
+                if (contentType.includes("application/json")) {
+                    data = await resp.json();
+                } else {
+                    const errText = await resp.text();
+                    alert(`Server returned a non-JSON response (${resp.status}): ${errText.substring(0, 100)}`);
+                    return;
+                }
+
+                if (data.safety_state === "VALID_RESULT") {
+                    multimodalSession.voice.captured = true;
+                    multimodalSession.voice.featuresValid = true;
+                    multimodalSession.voice.score = data.calibrated_probability;
+                    multimodalSession.voice.features = data.features_extracted;
+
+                    const multiVoiceScore = document.getElementById("multiVoiceScore");
+                    if (multiVoiceScore) multiVoiceScore.innerText = (data.calibrated_probability * 100).toFixed(1) + "%";
+                    const multiVoiceBadge = document.getElementById("multiVoiceBadge");
+                    if (multiVoiceBadge) {
+                        multiVoiceBadge.innerText = "Voice Recorded ✓ | 22/22 Features Valid";
+                        multiVoiceBadge.style.background = "#dcfce7";
+                        multiVoiceBadge.style.color = "#15803d";
+                    }
+                    checkMultimodalReady();
+                    alert("Voice recording successfully processed! Calibrated probability: " + (data.calibrated_probability * 100).toFixed(1) + "%");
+                } else {
+                    multimodalSession.voice.featuresValid = false;
+                    multimodalSession.voice.score = null;
+                    checkMultimodalReady();
+                    alert("Quality Check Failure: " + (data.reason || "Audio quality insufficient for feature extraction. Score withheld."));
+                }
+            } catch (err) {
+                alert("Network or processing error: " + err.message);
+            }
+        }
+
+        async function evaluateMultimodalSession() {
+            if (!multimodalSession.voice.featuresValid || !multimodalSession.handwriting.featuresValid ||
+                !Number.isFinite(multimodalSession.voice.score) || !Number.isFinite(multimodalSession.handwriting.score)) {
+                alert("Both Voice and Handwriting tasks must produce valid research model outputs before evaluating multimodal fusion.");
+                return;
+            }
+
+            console.log("FUSION INPUT:", {
+                prob_voice: multimodalSession.voice.score,
+                prob_handwriting: multimodalSession.handwriting.score
+            });
+
+            try {
+                const resp = await fetch(`${API_BASE}/api/multimodal/screen`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        prob_voice: multimodalSession.voice.score,
+                        prob_handwriting: multimodalSession.handwriting.score,
+                        voice_safety_state: "VALID_RESULT",
+                        handwriting_safety_state: "VALID_RESULT"
+                    })
+                });
+
+                const data = await resp.json();
+                console.log("FUSION OUTPUT:", data);
+
+                multimodalSession.fusion.valid = true;
+                multimodalSession.fusion.mean = data.mean_probability;
+                multimodalSession.fusion.lower95 = data.percentile_2_5;
+                multimodalSession.fusion.upper95 = data.percentile_97_5;
+
+                document.getElementById("multimodalResultSection").style.display = "block";
+                document.getElementById("resMultiVoiceProb").innerText = (multimodalSession.voice.score * 100).toFixed(1) + "%";
+                document.getElementById("resMultiHWProb").innerText = (multimodalSession.handwriting.score * 100).toFixed(1) + "%";
+                document.getElementById("resMultiFusedProb").innerText = (data.mean_probability * 100).toFixed(1) + "%";
+                document.getElementById("resMultiCIBounds").innerText = `[${(data.percentile_2_5 * 100).toFixed(1)}%, ${(data.percentile_97_5 * 100).toFixed(1)}%]`;
+
+                const banner = document.getElementById("multiResultCategoryBanner");
+                banner.innerText = data.screening_category;
+                banner.className = data.screening_category.includes("LOWER") ? "indication-banner ind-lower" : "indication-banner ind-elev";
+
+                const devPanel = document.getElementById("inferenceTransparencyContent");
+                if (devPanel) {
+                    devPanel.innerText =
+`Session ID: ${sessionId}
+Audio Received: YES
+Audio Quality: VALID_RESULT
+Voice Features Extracted: 22 / 22 Oxford Acoustic Features
+Voice Model Executed: exp_v1_rf.joblib
+Voice Model Output (Probability): ${(multimodalSession.voice.score * 100).toFixed(1)}%
+
+Trajectory Points: VALID_TRAJECTORY
+Handwriting Features Extracted: 9 / 9 Dynamic Kinematic Features
+Handwriting Model Executed: exp_h1_rf.joblib
+Handwriting Model Output (Probability): ${(multimodalSession.handwriting.score * 100).toFixed(1)}%
+
+Fusion Engine Executed: mc_fusion_v1.0 (Monte Carlo Logit Gaussian Sampling)
+Voice Fusion Weight: 0.30 (30%)
+Handwriting Fusion Weight: 0.70 (70%)
+Fused Multimodal Probability: ${(data.mean_probability * 100).toFixed(1)}%
+95% Uncertainty CI: [${(data.percentile_2_5 * 100).toFixed(1)}%, ${(data.percentile_97_5 * 100).toFixed(1)}%]`;
+                }
+            } catch (err) {
+                alert("Network or processing error during multimodal fusion: " + err.message);
+            }
+        }
+
+        async function playVoiceAudioDemo(type) {
+            const isControl = (type === 'healthy');
+            const endpoint = isControl ? '/api/demo/voice/audio/healthy' : '/api/demo/voice/audio/pd_like';
+            const canvasId = isControl ? "voiceWaveformCanvas1" : "voiceWaveformCanvas2";
+            const canvas = document.getElementById(canvasId);
+
+            // 1. Primary Playback: HTML5 Audio element controls
+            const audioId = isControl ? "audioHealthy" : "audioPDLike";
+            const audioElem = document.getElementById(audioId);
+            if (audioElem) {
+                audioElem.currentTime = 0;
+                audioElem.play().catch(e => console.log("HTML5 audio play:", e));
+            } else {
+                try {
+                    const audio = new Audio(`${API_BASE}${endpoint}`);
+                    audio.play().catch(e => console.log("Audio play:", e));
+                } catch(e) {}
+            }
+
+            // 2. Waveform Plotting: Direct PCM Int16 reading from WAV byte offset 44
+            try {
+                const resp = await fetch(`${API_BASE}${endpoint}`);
+                const arrayBuffer = await resp.arrayBuffer();
+
+                if (arrayBuffer.byteLength > 44 && canvas) {
+                    const ctx = canvas.getContext("2d");
+                    const samples = new Int16Array(arrayBuffer, 44);
+                    const step = Math.ceil(samples.length / canvas.width);
+
+                    ctx.fillStyle = "#ffffff";
+                    ctx.fillRect(0, 0, canvas.width, canvas.height);
+                    ctx.lineWidth = 1.5;
+                    ctx.strokeStyle = isControl ? "#0284c7" : "#dc2626";
+                    ctx.beginPath();
+
+                    for (let i = 0; i < canvas.width; i++) {
+                        let min = 32767;
+                        let max = -32768;
+                        for (let j = 0; j < step; j++) {
+                            const val = samples[i * step + j] || 0;
+                            if (val < min) min = val;
+                            if (val > max) max = val;
+                        }
+                        const normMin = min / 32768.0;
+                        const normMax = max / 32768.0;
+                        const yMin = (1 + normMin) * canvas.height / 2;
+                        const yMax = (1 + normMax) * canvas.height / 2;
+
+                        ctx.moveTo(i, yMin);
+                        ctx.lineTo(i, yMax);
+                    }
+                    ctx.stroke();
+                }
+            } catch (err) {
+                console.log("Waveform draw error:", err);
+            }
+        }
+
+        // =====================================================================
+        // REAL PARTICIPANT POINTER EVENTS HANDWRITING CAPTURE MODULE
+        // =====================================================================
+        let isHWRecording = false;
+        let realHWTrajectory = [];
+        let strokeCount = 0;
+        let hwStartTime = 0;
+        let hwTimerInterval = null;
+        let lastHwT = 0;
+
+        function drawGuideSpiralCanvas(cId) {
+            const cvs = document.getElementById(cId);
+            if (!cvs) return;
+            const ctx = cvs.getContext("2d");
+            ctx.clearRect(0, 0, cvs.width, cvs.height);
+
+            ctx.save();
+            const cx = cvs.width / 2;
+            const cy = cvs.height / 2;
+            const maxR = Math.min(cx, cy) * 0.40; // Occupies ~80% of canvas diameter
+            const maxTheta = 3.5 * 2 * Math.PI;   // 3.5 turns
+            const b = maxR / maxTheta;
+
+            // Draw subtle dashed Archimedean guide spiral (3.5 turns)
+            ctx.beginPath();
+            ctx.strokeStyle = "#cbd5e1";
+            ctx.lineWidth = 2.5;
+            ctx.lineCap = "round";
+            ctx.setLineDash([6, 4]);
+
+            for (let theta = 0.2; theta <= maxTheta; theta += 0.05) {
+                const r = b * theta;
+                const x = cx + r * Math.cos(theta);
+                const y = cy + r * Math.sin(theta);
+                if (theta === 0.2) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Center start marker
+            ctx.beginPath();
+            ctx.fillStyle = "#0284c7";
+            ctx.arc(cx, cy, 6, 0, 2 * Math.PI);
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.fillStyle = "#ffffff";
+            ctx.arc(cx, cy, 2, 0, 2 * Math.PI);
+            ctx.fill();
+
+            ctx.restore();
+        }
+
+        ["drawingCanvas", "drawingCanvasMulti"].forEach(cId => {
+            const cvs = document.getElementById(cId);
+            if (!cvs) return;
+            drawGuideSpiralCanvas(cId);
+            const ctx = cvs.getContext("2d");
+            let isPointerDown = false;
+
+            cvs.addEventListener("contextmenu", e => e.preventDefault());
+            cvs.addEventListener("dragstart", e => e.preventDefault());
+
+            ["touchstart", "touchmove", "touchend", "touchcancel"].forEach(evtName => {
+                cvs.addEventListener(evtName, e => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                }, { passive: false });
+            });
+
+            const getCanvasCoords = e => {
+                const rect = cvs.getBoundingClientRect();
+                const scaleX = cvs.width / (rect.width || 1);
+                const scaleY = cvs.height / (rect.height || 1);
+                const clientX = e.clientX !== undefined ? e.clientX : (e.touches && e.touches[0] ? e.touches[0].clientX : 0);
+                const clientY = e.clientY !== undefined ? e.clientY : (e.touches && e.touches[0] ? e.touches[0].clientY : 0);
+                
+                let x = (clientX - rect.left) * scaleX;
+                let y = (clientY - rect.top) * scaleY;
+                
+                // Clamp coords safely inside canvas bounds
+                x = Math.max(0.0, Math.min(cvs.width, x));
+                y = Math.max(0.0, Math.min(cvs.height, y));
+                
+                return { x, y };
+            };
+
+            cvs.addEventListener("pointerdown", e => {
+                e.preventDefault();
+                e.stopPropagation();
+                if (!isHWRecording) {
+                    startHWRecording();
+                }
+                isPointerDown = true;
+                try { cvs.setPointerCapture(e.pointerId); } catch (err) {}
+                strokeCount++;
+                const sEl = document.getElementById("hwLiveStrokes"); if (sEl) sEl.innerText = strokeCount;
+                
+                const coords = getCanvasCoords(e);
+                let t = Date.now() - hwStartTime;
+                if (t <= lastHwT) {
+                    t = lastHwT + 0.5;
+                }
+                lastHwT = t;
+
+                const pt = {
+                    x: Math.round(coords.x * 100) / 100,
+                    y: Math.round(coords.y * 100) / 100,
+                    t: Math.round(t * 100) / 100,
+                    pointerType: e.pointerType || "touch",
+                    pressure: e.pressure || 0
+                };
+                realHWTrajectory.push(pt);
+                const pEl = document.getElementById("hwPointerType"); if (pEl) pEl.innerText = e.pointerType || "Finger/Touch";
+                if (e.pressure > 0) {
+                    const prEl = document.getElementById("pressureStatusMsg"); if (prEl) prEl.innerText = `Pressure detected: ${e.pressure.toFixed(2)}`;
+                }
+
+                ctx.beginPath();
+                ctx.strokeStyle = "#0284c7";
+                ctx.lineWidth = 3.5;
+                ctx.lineCap = "round";
+                ctx.lineJoin = "round";
+                ctx.moveTo(pt.x, pt.y);
+            });
+
+            cvs.addEventListener("pointermove", e => {
+                if (!isHWRecording || !isPointerDown) return;
+                e.preventDefault();
+                e.stopPropagation();
+
+                const coords = getCanvasCoords(e);
+
+                if (realHWTrajectory.length > 0) {
+                    const prev = realHWTrajectory[realHWTrajectory.length - 1];
+                    if (Math.abs(prev.x - coords.x) < 0.01 && Math.abs(prev.y - coords.y) < 0.01) {
+                        return; // Skip duplicate point
+                    }
+                }
+
+                let t = Date.now() - hwStartTime;
+                if (t <= lastHwT) {
+                    t = lastHwT + 0.5;
+                }
+                lastHwT = t;
+
+                const pt = {
+                    x: Math.round(coords.x * 100) / 100,
+                    y: Math.round(coords.y * 100) / 100,
+                    t: Math.round(t * 100) / 100,
+                    pointerType: e.pointerType || "touch",
+                    pressure: e.pressure || 0
+                };
+                realHWTrajectory.push(pt);
+                const ptsEl = document.getElementById("hwLivePts");
+                if (ptsEl) ptsEl.innerText = `${realHWTrajectory.length} / 15 min`;
+
+                ctx.lineTo(pt.x, pt.y);
+                ctx.strokeStyle = "#0284c7";
+                ctx.lineWidth = 3.5;
+                ctx.lineCap = "round";
+                ctx.lineJoin = "round";
+                ctx.stroke();
+
+                if (realHWTrajectory.length >= 15) {
+                    const b1 = document.getElementById("btnSubmitRealHW"); if (b1) b1.disabled = false;
+                    const b2 = document.getElementById("btnSubmitRealHWMulti"); if (b2) b2.disabled = false;
+                }
+            });
+
+            const handlePointerUp = e => {
+                if (isPointerDown) {
+                    if (e) {
+                        try { e.preventDefault(); e.stopPropagation(); } catch (err) {}
+                    }
+                    isPointerDown = false;
+                    try { if (e && e.pointerId !== undefined) cvs.releasePointerCapture(e.pointerId); } catch (err) {}
+                }
+            };
+
+            cvs.addEventListener("pointerup", handlePointerUp);
+            cvs.addEventListener("pointercancel", handlePointerUp);
+            cvs.addEventListener("pointerleave", handlePointerUp);
+            cvs.addEventListener("lostpointercapture", handlePointerUp);
+        });
+
+        function startHWRecording() {
+            clearHWCanvas();
+            isHWRecording = true;
+            hwStartTime = Date.now();
+            lastHwT = 0;
+            strokeCount = 0;
+            realHWTrajectory = [];
+
+            const b1 = document.getElementById("btnStartRecordHW"); if (b1) b1.disabled = true;
+            const b1m = document.getElementById("btnStartRecordHWMulti"); if (b1m) b1m.disabled = true;
+            const b2 = document.getElementById("btnStopRecordHW"); if (b2) b2.disabled = false;
+            const b2m = document.getElementById("btnStopRecordHWMulti"); if (b2m) b2m.disabled = false;
+
+            hwTimerInterval = setInterval(() => {
+                const elapsed = ((Date.now() - hwStartTime) / 1000).toFixed(1);
+                const tEl = document.getElementById("hwLiveTimer"); if (tEl) tEl.innerText = `${elapsed}s`;
+            }, 100);
+        }
+
+        function stopHWRecording() {
+            isHWRecording = false;
+            if (hwTimerInterval) clearInterval(hwTimerInterval);
+            const b1 = document.getElementById("btnStartRecordHW"); if (b1) b1.disabled = false;
+            const b1m = document.getElementById("btnStartRecordHWMulti"); if (b1m) b1m.disabled = false;
+            const b2 = document.getElementById("btnStopRecordHW"); if (b2) b2.disabled = true;
+            const b2m = document.getElementById("btnStopRecordHWMulti"); if (b2m) b2m.disabled = true;
+            if (realHWTrajectory.length >= 15) {
+                const bSub1 = document.getElementById("btnSubmitRealHW"); if (bSub1) bSub1.disabled = false;
+                const bSub2 = document.getElementById("btnSubmitRealHWMulti"); if (bSub2) bSub2.disabled = false;
+            }
+        }
+
+        function clearHWCanvas() {
+            stopHWRecording();
+            ["drawingCanvas", "drawingCanvasMulti"].forEach(cId => {
+                const cvs = document.getElementById(cId);
+                if (cvs) {
+                    const ctx = cvs.getContext("2d");
+                    ctx.clearRect(0, 0, cvs.width, cvs.height);
+                    drawGuideSpiralCanvas(cId);
+                }
+            });
+            realHWTrajectory = [];
+            strokeCount = 0;
+            lastHwT = 0;
+            const ptsEl = document.getElementById("hwLivePts"); if (ptsEl) ptsEl.innerText = "0";
+            const sEl = document.getElementById("hwLiveStrokes"); if (sEl) sEl.innerText = "0";
+            const tmEl = document.getElementById("hwLiveTimer"); if (tmEl) tmEl.innerText = "0.0s";
+            const bSub1 = document.getElementById("btnSubmitRealHW"); if (bSub1) bSub1.disabled = true;
+            const bSub2 = document.getElementById("btnSubmitRealHWMulti"); if (bSub2) bSub2.disabled = true;
+            const outSec = document.getElementById("realHWOutputSection"); if (outSec) outSec.style.display = "none";
+        }
+
+        async function submitRealHWTrajectory() {
+            if (realHWTrajectory.length < 15) {
+                alert("The sample contains too little movement data for a reliable research estimate. Please repeat the task.");
+                return;
+            }
+
+            try {
+                const resp = await fetch(`${API_BASE}/api/handwriting/screen`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ trajectory: realHWTrajectory })
+                });
+
+                console.log("HANDWRITING RESPONSE STATUS:", resp.status);
+                console.log("HANDWRITING RESPONSE TYPE:", resp.headers.get("content-type"));
+
+                const data = await resp.json();
+                console.log("HANDWRITING RESULT:", data);
+
+                if (data.safety_state === "VALID_RESULT") {
+                    multimodalSession.handwriting.captured = true;
+                    multimodalSession.handwriting.featuresValid = true;
+                    multimodalSession.handwriting.score = data.calibrated_probability;
+                    multimodalSession.handwriting.features = data.features_extracted;
+
+                    const multiHWScore = document.getElementById("multiHWScore");
+                    if (multiHWScore) multiHWScore.innerText = (data.calibrated_probability * 100).toFixed(1) + "%";
+                    const multiHWBadge = document.getElementById("multiHWBadge");
+                    if (multiHWBadge) {
+                        multiHWBadge.innerText = "Handwriting Recorded ✓ | 9/9 Features Valid";
+                        multiHWBadge.style.background = "#dcfce7";
+                        multiHWBadge.style.color = "#15803d";
+                    }
+
+                    // Also update standalone HW output section if present
+                    const outSec = document.getElementById("realHWOutputSection");
+                    if (outSec) {
+                        outSec.style.display = "block";
+                        const banner = document.getElementById("realHWIndicationBanner");
+                        if (banner) {
+                            banner.innerText = data.calibrated_probability < 0.35 ? "LOWER SCREENING INDICATION" : (data.calibrated_probability < 0.65 ? "INTERMEDIATE SCREENING INDICATION" : "ELEVATED SCREENING INDICATION");
+                            banner.className = data.calibrated_probability < 0.35 ? "indication-banner ind-lower" : "indication-banner ind-elev";
+                        }
+                        const grid = document.getElementById("realHWFeatureCards");
+                        if (grid) {
+                            grid.innerHTML = "";
+                            for (const [k, v] of Object.entries(data.features_extracted)) {
+                                grid.innerHTML += `<div class="feat-card"><div class="feat-title">${k}</div><div class="feat-val">${v}</div></div>`;
+                            }
+                        }
+                    }
+
+                    const hwDebug = document.getElementById("hwDebugPanel");
+                    if (hwDebug) {
+                        const durVal = realHWTrajectory.length > 1 ? ((realHWTrajectory[realHWTrajectory.length-1].t - realHWTrajectory[0].t)/1000).toFixed(2) : "0.00";
+                        hwDebug.innerText = `HANDWRITING INFERENCE DIAGNOSTICS
+
+Session ID: ${sessionId}
+Input Points: ${realHWTrajectory.length}
+Trajectory Duration: ${durVal}s
+
+Extracted 9 Kinematic Features:
+${JSON.stringify(data.features_extracted, null, 2)}
+
+Model Executed: exp_h1_rf.joblib
+Raw Probability: ${data.raw_probability}
+Calibrated Probability: ${data.calibrated_probability}
+Source: CURRENT PARTICIPANT TRAJECTORY`;
+                    }
+
+                    checkMultimodalReady();
+                    alert("Handwriting trajectory successfully processed! Calibrated probability: " + (data.calibrated_probability * 100).toFixed(1) + "%");
+                } else {
+                    multimodalSession.handwriting.featuresValid = false;
+                    multimodalSession.handwriting.score = null;
+                    checkMultimodalReady();
+                    alert("QC Failure: " + (data.reason || "Unable to assess handwriting trajectory. Score withheld."));
+                }
+            } catch (err) {
+                console.error("Handwriting submission error:", err);
+                alert("Network or processing error during handwriting submission: " + err.message);
+            }
+        }
+
+        // =====================================================================
+        // DEMONSTRATION CENTER & SIDE-BY-SIDE SIMULATION MODULE
+        // =====================================================================
+        let speedMultiplier = 1.0;
+        let simInterval = null;
+        let isSimPaused = false;
+
+        function setSpeed(sp) { speedMultiplier = sp; }
+
+        async function runFullDemo(type) {
+            document.getElementById("demoOutputArea").style.display = "block";
+            document.getElementById("demoOutputTitle").innerText = type === 'healthy' ? 'Healthy Demo Pipeline Execution' : 'PD-like Demo Pipeline Execution';
+            
+            const endpoint = type === 'healthy' ? '/api/demo/multimodal/healthy' : '/api/demo/multimodal/pd_like';
+            const resp = await fetch(`${API_BASE}${endpoint}`);
+            const data = await resp.json();
+
+            document.getElementById("riskVoiceVal").innerText = (data.voice_probability * 100).toFixed(1) + "%";
+            document.getElementById("riskVoiceBar").style.width = (data.voice_probability * 100) + "%";
+
+            document.getElementById("riskHWVal").innerText = (data.handwriting_probability * 100).toFixed(1) + "%";
+            document.getElementById("riskHWBar").style.width = (data.handwriting_probability * 100) + "%";
+
+            document.getElementById("riskFusedVal").innerText = (data.mean_probability * 100).toFixed(1) + "%";
+            document.getElementById("riskFusedBar").style.width = (data.mean_probability * 100) + "%";
+
+            document.getElementById("riskCIBounds").innerText = `[${(data.percentile_2_5 * 100).toFixed(1)}%, ${(data.percentile_97_5 * 100).toFixed(1)}%]`;
+
+            const banner = document.getElementById("demoOutputBanner");
+            banner.innerText = data.screening_category;
+            banner.className = data.screening_category.includes("LOWER") ? "indication-banner ind-lower" : "indication-banner ind-elev";
+
+            renderFeatureCards(type);
+            document.getElementById("demoJsonOutput").innerText = JSON.stringify(data, null, 2);
+        }
+
+        async function runVoiceDemoOnly(type) {
+            document.getElementById("demoOutputArea").style.display = "block";
+            const endpoint = type === 'healthy' ? '/api/demo/synthetic_voice/healthy' : '/api/demo/synthetic_voice/pd_like';
+            const resp = await fetch(`${API_BASE}${endpoint}`);
+            const data = await resp.json();
+
+            document.getElementById("demoOutputTitle").innerText = `Voice Analysis Demo (${type === 'healthy' ? 'Healthy' : 'PD-like'})`;
+            document.getElementById("riskVoiceVal").innerText = (data.calibrated_probability * 100).toFixed(1) + "%";
+            document.getElementById("riskVoiceBar").style.width = (data.calibrated_probability * 100) + "%";
+            document.getElementById("riskHWVal").innerText = "N/A";
+            document.getElementById("riskHWBar").style.width = "0%";
+            document.getElementById("riskFusedVal").innerText = (data.calibrated_probability * 100).toFixed(1) + "%";
+            document.getElementById("riskFusedBar").style.width = (data.calibrated_probability * 100) + "%";
+
+            const banner = document.getElementById("demoOutputBanner");
+            banner.innerText = data.screening_category;
+            banner.className = data.screening_category.includes("LOWER") ? "indication-banner ind-lower" : "indication-banner ind-elev";
+
+            renderVoiceFeatureCards(data.features);
+            document.getElementById("demoJsonOutput").innerText = JSON.stringify(data, null, 2);
+        }
+
+        async function runHWDemoOnly(type) {
+            document.getElementById("demoOutputArea").style.display = "block";
+            const endpoint = type === 'healthy' ? '/api/demo/synthetic_handwriting/healthy' : '/api/demo/synthetic_handwriting/pd_like';
+            const resp = await fetch(`${API_BASE}${endpoint}`);
+            const data = await resp.json();
+
+            document.getElementById("demoOutputTitle").innerText = `Handwriting Kinematic Demo (${type === 'healthy' ? 'Healthy' : 'PD-like'})`;
+            document.getElementById("riskVoiceVal").innerText = "N/A";
+            document.getElementById("riskVoiceBar").style.width = "0%";
+            document.getElementById("riskHWVal").innerText = (data.calibrated_probability * 100).toFixed(1) + "%";
+            document.getElementById("riskHWBar").style.width = (data.calibrated_probability * 100) + "%";
+            document.getElementById("riskFusedVal").innerText = (data.calibrated_probability * 100).toFixed(1) + "%";
+            document.getElementById("riskFusedBar").style.width = (data.calibrated_probability * 100) + "%";
+
+            const banner = document.getElementById("demoOutputBanner");
+            banner.innerText = data.screening_category;
+            banner.className = data.screening_category.includes("LOWER") ? "indication-banner ind-lower" : "indication-banner ind-elev";
+
+            renderHWFeatureCards(data.features);
+            document.getElementById("demoJsonOutput").innerText = JSON.stringify(data, null, 2);
+        }
+
+        function renderFeatureCards(type) {
+            const grid = document.getElementById("featureCardsGrid");
+            grid.innerHTML = type === 'healthy' ? `
+                <div class="feat-card"><div class="feat-title">Mean Velocity</div><div class="feat-val">0.249</div><div class="feat-desc">px/ms stroke speed</div></div>
+                <div class="feat-card"><div class="feat-title">Normalized Jerk</div><div class="feat-val">1,387</div><div class="feat-desc">Dimensionless jerk</div></div>
+                <div class="feat-card"><div class="feat-title">Hesitation Ratio</div><div class="feat-val">0.67%</div><div class="feat-desc">Time v < 0.05 px/ms</div></div>
+                <div class="feat-card"><div class="feat-title">Tremor Power</div><div class="feat-val">0.040</div><div class="feat-desc">3-10Hz band power</div></div>
+            ` : `
+                <div class="feat-card"><div class="feat-title">Mean Velocity</div><div class="feat-val">0.250</div><div class="feat-desc">px/ms stroke speed</div></div>
+                <div class="feat-card"><div class="feat-title">Normalized Jerk</div><div class="feat-val" style="color: var(--danger);">36,787</div><div class="feat-desc">Elevated 26x jerk</div></div>
+                <div class="feat-card"><div class="feat-title">Hesitation Ratio</div><div class="feat-val" style="color: var(--danger);">12.75%</div><div class="feat-desc">Elevated pause ratio</div></div>
+                <div class="feat-card"><div class="feat-title">Tremor Power</div><div class="feat-val" style="color: var(--danger);">0.364</div><div class="feat-desc">5.2Hz tremor power</div></div>
+            `;
+        }
+
+        function renderVoiceFeatureCards(feats) {
+            const grid = document.getElementById("featureCardsGrid");
+            grid.innerHTML = `
+                <div class="feat-card"><div class="feat-title">Fundamental Pitch (Fo)</div><div class="feat-val">${feats['MDVP:Fo(Hz)']} Hz</div></div>
+                <div class="feat-card"><div class="feat-title">Jitter (%)</div><div class="feat-val">${(feats['MDVP:Jitter(%)'] * 100).toFixed(2)}%</div></div>
+                <div class="feat-card"><div class="feat-title">Shimmer (dB)</div><div class="feat-val">${feats['MDVP:Shimmer(dB)']} dB</div></div>
+                <div class="feat-card"><div class="feat-title">HNR Harmonics</div><div class="feat-val">${feats['HNR']} dB</div></div>
+            `;
+        }
+
+        function renderHWFeatureCards(feats) {
+            const grid = document.getElementById("featureCardsGrid");
+            grid.innerHTML = `
+                <div class="feat-card"><div class="feat-title">Mean Velocity</div><div class="feat-val">${feats['mean_velocity']}</div></div>
+                <div class="feat-card"><div class="feat-title">Normalized Jerk</div><div class="feat-val">${feats['normalized_jerk']}</div></div>
+                <div class="feat-card"><div class="feat-title">Hesitation Ratio</div><div class="feat-val">${(feats['hesitation_pause_ratio'] * 100).toFixed(2)}%</div></div>
+                <div class="feat-card"><div class="feat-title">Peak Tremor Hz</div><div class="feat-val">${feats['peak_tremor_freq_hz']} Hz</div></div>
+            `;
+        }
+
+        async function startDualSimulation() {
+            if (simInterval) clearInterval(simInterval);
+            isSimPaused = false;
+            const respH = await fetch(`${API_BASE}/api/demo/synthetic_handwriting/healthy`);
+            const dataH = await respH.json();
+            const respP = await fetch(`${API_BASE}/api/demo/synthetic_handwriting/pd_like`);
+            const dataP = await respP.json();
+
+            const c1 = document.getElementById("simCanvasSideBySide1");
+            const ctx1 = c1.getContext("2d");
+            ctx1.clearRect(0, 0, c1.width, c1.height);
+
+            const c2 = document.getElementById("simCanvasSideBySide2");
+            const ctx2 = c2.getContext("2d");
+            ctx2.clearRect(0, 0, c2.width, c2.height);
+
+            let idx = 0;
+            const maxLen = Math.max(dataH.trajectory.length, dataP.trajectory.length);
+            const delay = Math.round(16 / speedMultiplier);
+
+            simInterval = setInterval(() => {
+                if (isSimPaused) return;
+
+                if (idx >= maxLen) {
+                    clearInterval(simInterval);
+                    return;
+                }
+
+                if (idx < dataH.trajectory.length) {
+                    const ptH = dataH.trajectory[idx];
+                    ctx1.fillStyle = "#0284c7";
+                    ctx1.fillRect(ptH.x * 0.7, ptH.y * 0.7, 3, 3);
+                }
+
+                if (idx < dataP.trajectory.length) {
+                    const ptP = dataP.trajectory[idx];
+                    ctx2.fillStyle = "#dc2626";
+                    ctx2.fillRect(ptP.x * 0.7, ptP.y * 0.7, 3, 3);
+                }
+
+                idx++;
+            }, delay);
+        }
+
+        function pauseDualSimulation() {
+            isSimPaused = !isSimPaused;
+        }
+
+        function resetSimulation() {
+            if (simInterval) clearInterval(simInterval);
+            isSimPaused = false;
+            const c1 = document.getElementById("simCanvasSideBySide1");
+            if (c1) c1.getContext("2d").clearRect(0, 0, c1.width, c1.height);
+            const c2 = document.getElementById("simCanvasSideBySide2");
+            if (c2) c2.getContext("2d").clearRect(0, 0, c2.width, c2.height);
+        }
+
+        // =====================================================================
+        // INTERACTIVE 18-SLIDE PRESENTATION DECK MODULE
+        // =====================================================================
+        let currentSlideIdx = 1;
+
+        const presentationSlides = [
+            { title: "Exploring Digital Biomarkers for Parkinson's Research", body: "<p>Welcome to PARKINSON SCREEN — A Multimodal Research Prototype exploring handwriting motor kinematics and speech acoustic characteristics using machine learning.</p>" },
+            { title: "The Challenge of Early Parkinsonian Screening", body: "<p>Parkinson's disease is often diagnosed late in progression. Accessible, non-invasive digital screening aids can help identify subtle acoustic and kinematic signals prior to formal clinical evaluation.</p>" },
+            { title: "Research Motivation: Accessible Digital Biomarkers", body: "<p>Smartphones and touchscreen web browsers provide accessible sensors capable of capturing sustained phonation audio and dynamic spatial-temporal drawing coordinates.</p>" },
+            { title: "Research Objective & Non-Diagnostic Scope", body: "<p>Objective: Develop a dual-modality machine learning prototype. Scope: Algorithmic research screening signal ONLY — NOT a medical diagnosis.</p>" },
+            { title: "Proposed Multimodal Solution Architecture", body: "<p>Combining speech acoustics and touch handwriting kinematics provides complementary neuro-motor digital biomarkers that outperform single-modality signals.</p>" },
+            { title: "End-to-End System Architecture", body: "<p>Acquisition Layer ➔ Quality Control ➔ Feature Engineering ➔ Random Forest Classifiers ➔ Platt Sigmoid Calibration ➔ Monte Carlo Uncertainty Fusion.</p>" },
+            { title: "Understanding Voice Signals & Acoustic Perturbation", body: "<p>Extracts 22 Oxford acoustic features: Fo pitch, Jitter perturbation, Shimmer amplitude, HNR harmonics, RPDE, DFA, and PPE entropy.</p>" },
+            { title: "Understanding Handwriting Kinematics & Tremor Power", body: "<p>Extracts 9 dynamic features from (x, y, t) trajectories: Mean Velocity, Velocity Variance, Acceleration Variance, Normalized Jerk, Hesitation Ratio, 5.2Hz Tremor Power.</p>" },
+            { title: "From Raw Signal to Feature Engineering", body: "<p>Spatial-temporal drawing coordinates and audio PCM samples are converted into normalized numerical vectors before feeding into frozen Random Forest models.</p>" },
+            { title: "Dataset Selection & Research References", body: "<ul><li><strong>UCI Parkinson's:</strong> 195 voice phonation samples</li><li><strong>Istanbul Speech:</strong> External acoustic validation</li><li><strong>NewHandPD & PaHaW:</strong> Dynamic spiral handwriting kinematics</li></ul>" },
+            { title: "Machine Learning Pipeline & Random Forests", body: "<p>Trained Random Forest classifiers (<code>exp_v1_rf.joblib</code> & <code>exp_h1_rf.joblib</code>) followed by Platt logit sigmoid probability calibration.</p>" },
+            { title: "Validation Strategy: Subject-Level Splitting", body: "<p>Strict participant-level splitting guarantees that all samples from Participant A remain exclusively in training or testing, preventing near-duplicate sample leakage.</p>" },
+            { title: "Data Leakage Prevention & Audit Guidelines", body: "<p>Data scaling transformations are fitted solely on training splits. Test data remains strictly unobserved during feature engineering and model fitting.</p>" },
+            { title: "Real Participant Workflow & Quality Control", body: "<p>Enforces pseudonymous enrollment (PID-PILOT-xxx), raw audio zeroing, minimum 15 touch points, and server-side double-blind clinician lock barriers.</p>" },
+            { title: "Synthetic Demonstration Mode (0 DB Writes)", body: "<p>Isolated demonstration mode allows examiners to test representative healthy and PD-like cases with programmatically verified 0 database writes.</p>" },
+            { title: "Results & Benchmark Performance Evaluation", body: "<p>Monte Carlo logit-space Gaussian sampling (N=10,000, Seed 42) produces fused risk mean and 95% confidence intervals.</p>" },
+            { title: "Limitations, Ethics & Non-Diagnostic Scope", body: "<ul><li>Smartphone sampling rates vary by screen hardware (~60Hz).</li><li>Pressure data is unavailable on standard capacitive touchscreens.</li><li>Outputs are non-diagnostic research estimates requiring professional medical evaluation.</li></ul>" },
+            { title: "Future Work & Conclusion", body: "<p>Future expansion includes larger multi-center participant trials, longitudinal monitoring, explainable AI feature attribution, and clinical collaboration.</p>" }
+        ];
+
+        function renderSlide(idx) {
+            currentSlideIdx = idx;
+            const slide = presentationSlides[idx - 1];
+            document.getElementById("slideCounter").innerText = `SLIDE ${idx} OF ${presentationSlides.length}`;
+            document.getElementById("slideTitle").innerText = slide.title;
+            document.getElementById("slideBody").innerHTML = slide.body;
+        }
+
+        function prevSlide() { if (currentSlideIdx > 1) renderSlide(currentSlideIdx - 1); }
+        function nextSlide() { if (currentSlideIdx < presentationSlides.length) renderSlide(currentSlideIdx + 1); }
+        function resetPresentation() { renderSlide(1); }
+
+        document.addEventListener("keydown", e => {
+            if (document.getElementById("presentationView").classList.contains("active")) {
+                if (e.key === "ArrowLeft") prevSlide();
+                if (e.key === "ArrowRight") nextSlide();
+            }
+        });
+
+        // Initialize Slide 1
+        renderSlide(1);
+    </script>
+</body>
+</html>

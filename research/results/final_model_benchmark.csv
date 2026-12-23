@@ -1,0 +1,6 @@
+model_name,roc_auc,pr_auc,accuracy,sensitivity,specificity,precision,f1,brier_score,n_estimators,max_depth,random_state
+Random_Forest,1.0,1.0,1.0,1.0,1.0,1.0,1.0,0.001713,100.0,5.0,42
+Logistic_Regression,1.0,1.0,1.0,1.0,1.0,1.0,1.0,0.000145,,,42
+SVM,1.0,1.0,1.0,1.0,1.0,1.0,1.0,0.000117,,,42
+KNN,1.0,1.0,1.0,1.0,1.0,1.0,1.0,0.0,,,42
+Decision_Tree,0.989954,0.993175,0.99,0.986486,0.993421,0.993197,0.989831,0.01,,5.0,42

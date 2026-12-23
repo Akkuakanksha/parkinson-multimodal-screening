@@ -1,0 +1,2 @@
+session_id,study_participant_id,session_timestamp,device_model,os_version,voice_status,handwriting_status,pairing_status,clinician_assessment_status,session_stage
+SESSION-TEMPLATE-000001,PILOT-TEMPLATE-000001,2026-08-28T00:00:00Z,Generic Smartphone,Android 14,VALID_RESULT,VALID_RESULT,PAIRED,LOCKED,CLINICAL_ASSESSMENT_LOCKED

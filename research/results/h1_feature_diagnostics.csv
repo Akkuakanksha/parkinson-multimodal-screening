@@ -1,0 +1,10 @@
+feature_name,exact_mathematical_definition,source_variables,uses_pressure,uses_azimuth,uses_altitude,uses_participant_id,uses_filename,uses_task_id,uses_recording_id,uses_dataset_id,encodes_ground_truth,preprocessed_before_split,inter_participant_leakage,audit_status
+mean_velocity,Derived kinematic derivative of mean_velocity,"x, y, t",False,False,False,False,False,False,False,False,False,False,False,CLEAN
+std_velocity,Derived kinematic derivative of std_velocity,"x, y, t",False,False,False,False,False,False,False,False,False,False,False,CLEAN
+max_velocity,Derived kinematic derivative of max_velocity,"x, y, t",False,False,False,False,False,False,False,False,False,False,False,CLEAN
+mean_acceleration,Derived kinematic derivative of mean_acceleration,"x, y, t",False,False,False,False,False,False,False,False,False,False,False,CLEAN
+std_acceleration,Derived kinematic derivative of std_acceleration,"x, y, t",False,False,False,False,False,False,False,False,False,False,False,CLEAN
+normalized_jerk,Derived kinematic derivative of normalized_jerk,"x, y, t",False,False,False,False,False,False,False,False,False,False,False,CLEAN
+hesitation_pause_ratio,Derived kinematic derivative of hesitation_pause_ratio,"x, y, t",False,False,False,False,False,False,False,False,False,False,False,CLEAN
+peak_tremor_freq_hz,Derived kinematic derivative of peak_tremor_freq_hz,"x, y, t",False,False,False,False,False,False,False,False,False,False,False,CLEAN
+tremor_band_power,Derived kinematic derivative of tremor_band_power,"x, y, t",False,False,False,False,False,False,False,False,False,False,False,CLEAN

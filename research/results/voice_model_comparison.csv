@@ -1,0 +1,6 @@
+model,roc_auc,pr_auc,accuracy,precision,recall,f1_score,sensitivity,specificity,brier_score,dataset,hyperparameters
+Random Forest,0.766,0.9184,0.7282,0.8092,0.8367,0.8227,0.8367,0.3958,0.165,oxford_parkinsons,"n_estimators=300, max_depth=8, max_features=sqrt, class_weight=balanced"
+Logistic Regression,0.7691,0.9149,0.7026,0.8248,0.7687,0.7958,0.7687,0.5,0.2052,oxford_parkinsons,"max_iter=1000, class_weight=balanced"
+SVM,0.7443,0.8947,0.6872,0.8258,0.7415,0.7814,0.7415,0.5208,0.1831,oxford_parkinsons,"probability=True, class_weight=balanced"
+KNN,0.7496,0.8809,0.759,0.8125,0.8844,0.8469,0.8844,0.375,0.1684,oxford_parkinsons,n_neighbors=5
+Decision Tree,0.5441,0.7712,0.6615,0.7755,0.7755,0.7755,0.7755,0.3125,0.3365,oxford_parkinsons,"max_depth=6, class_weight=balanced"

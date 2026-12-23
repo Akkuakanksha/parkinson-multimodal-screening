@@ -1,0 +1,4 @@
+method,roc_auc,pr_auc,brier_score,brier_ci_lower,brier_ci_upper,log_loss,log_loss_ci_lower,log_loss_ci_upper,calibration_intercept,calibration_slope,mean_predicted_prob,observed_event_rate,is_recommended_for_fusion
+Uncalibrated (Raw RF),1.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.001,1.0,0.4933,0.4933,False
+Platt (Sigmoid),1.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.001,1.0,0.4933,0.4933,True
+Isotonic Regression,1.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.001,1.0,0.4933,0.4933,False

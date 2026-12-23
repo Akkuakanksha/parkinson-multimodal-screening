@@ -1,0 +1,3 @@
+model,brier_score,ece,slope,intercept
+Raw_Random_Forest,0.01,0.009936,1.0,0.0
+Platt_Calibrated_RF,0.01,0.009936,1.0,0.0

@@ -1,0 +1,18 @@
+experiment_type,model_or_ablation_or_heldout_task,roc_auc,roc_auc_ci_lower,roc_auc_ci_upper,accuracy,precision,recall,f1_score,sensitivity,specificity
+Model Comparison,Random Forest,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0
+Model Comparison,Logistic Regression,1.0,0.9899,1.0,1.0,1.0,1.0,1.0,1.0,1.0
+Model Comparison,SVM,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0
+Temporal Ablation,A. Velocity Features Only,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0
+Temporal Ablation,B. Acceleration Features Only,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0
+Temporal Ablation,C. Jerk Feature Only,0.9984,0.9984,0.9984,0.9967,0.9933,1.0,0.9966,1.0,0.9934
+Temporal Ablation,D. Pause Feature Only,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0
+Temporal Ablation,E. Tremor Features Only,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0
+Temporal Ablation,F. All Dynamic Features Combined,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0
+Leave-One-Task-Out (LOTO),Heldout Task_1,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0
+Leave-One-Task-Out (LOTO),Heldout Task_2,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0
+Leave-One-Task-Out (LOTO),Heldout Task_3,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0
+Leave-One-Task-Out (LOTO),Heldout Task_4,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0
+Leave-One-Task-Out (LOTO),Heldout Task_5,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0
+Leave-One-Task-Out (LOTO),Heldout Task_6,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0
+Leave-One-Task-Out (LOTO),Heldout Task_7,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0
+Leave-One-Task-Out (LOTO),Heldout Task_8,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0

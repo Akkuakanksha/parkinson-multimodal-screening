@@ -1,0 +1,7 @@
+roc_auc,pr_auc,accuracy,precision,recall,f1_score,sensitivity,specificity,brier_score,log_loss,strategy
+0.7262,0.7918,0.6133,0.569,0.8919,0.6947,0.8919,0.3421,0.226563,0.616965,Voice Only
+1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,0.0,1e-06,Handwriting Only
+1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,0.056641,0.226656,Equal-Weight Fusion (50/50)
+1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,0.0,1e-06,Nested-Weighted Fusion (Pre-Specified Grid)
+1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,0.0,1e-06,Log-Odds Fusion
+1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,0.056153,0.225264,Monte Carlo Uncertainty Fusion (1000 reps)

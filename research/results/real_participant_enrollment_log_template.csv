@@ -1,0 +1,2 @@
+study_participant_id,created_timestamp,consent_id,consent_version,study_mode,status,eligibility_verified,withdrawal_status
+PILOT-TEMPLATE-000001,2026-08-28T00:00:00Z,CONSENT-TEMPLATE-001,v2.0-frozen,SUPERVISED_PILOT,ACTIVE,TRUE,FALSE

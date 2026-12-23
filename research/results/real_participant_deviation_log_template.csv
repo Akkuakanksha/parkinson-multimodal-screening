@@ -1,0 +1,2 @@
+deviation_id,session_id,study_participant_id,timestamp,deviation_type,severity,description,corrective_action,operator_id
+DEV-TEMPLATE-000001,SESSION-TEMPLATE-000001,PILOT-TEMPLATE-000001,2026-08-28T00:00:00Z,RE_RECORD_ATTEMPT,MINOR,Background noise interruption during sustained vowel,Re-acquired audio recording,OPERATOR-001

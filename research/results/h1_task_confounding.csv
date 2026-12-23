@@ -1,0 +1,9 @@
+task_id,total_samples,pd_samples,control_samples,p_pd_given_task,confounded
+Task_1,75,37,38,0.493333,False
+Task_2,75,37,38,0.493333,False
+Task_3,75,37,38,0.493333,False
+Task_4,75,37,38,0.493333,False
+Task_5,75,37,38,0.493333,False
+Task_6,75,37,38,0.493333,False
+Task_7,75,37,38,0.493333,False
+Task_8,75,37,38,0.493333,False
